@@ -1606,38 +1606,25 @@ async function openCashModal() {
       return '';
     }
 
-    function compressImageForSheetCell(img) {
-      const presets = [
-        { maxDim: 380, quality: 0.72 },
-        { maxDim: 300, quality: 0.62 },
-        { maxDim: 240, quality: 0.55 },
-        { maxDim: 190, quality: 0.48 }
-      ];
-
-      for (const p of presets) {
-        const c = document.createElement('canvas');
-        let w = img.width;
-        let h = img.height;
-        if (w > h && w > p.maxDim) {
-          h = Math.round((h * p.maxDim) / w);
-          w = p.maxDim;
-        } else if (h >= w && h > p.maxDim) {
-          w = Math.round((w * p.maxDim) / h);
-          h = p.maxDim;
-        }
-        c.width = w;
-        c.height = h;
-        const ctx = c.getContext('2d');
-        ctx.fillStyle = '#ffffff';
-        ctx.fillRect(0, 0, w, h);
-        ctx.drawImage(img, 0, 0, w, h);
-
-        const dataUrl = c.toDataURL('image/jpeg', p.quality);
-        if (dataUrl.length <= 42000) {
-          return dataUrl;
-        }
+function compressImageForSheetCell(img) {
+      const c = document.createElement('canvas');
+      const maxDim = 700;
+      let w = img.width;
+      let h = img.height;
+      if (w > h && w > maxDim) {
+        h = Math.round((h * maxDim) / w);
+        w = maxDim;
+      } else if (h >= w && h > maxDim) {
+        w = Math.round((w * maxDim) / h);
+        h = maxDim;
       }
-      return '';
+      c.width = w;
+      c.height = h;
+      const ctx = c.getContext('2d');
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, w, h);
+      ctx.drawImage(img, 0, 0, w, h);
+      return c.toDataURL('image/jpeg', 0.85);
     }
 
     function previewAndDecodeQr(event) {

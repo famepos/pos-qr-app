@@ -3,7 +3,7 @@
 <html lang="th">
 <head>
   <meta charset="UTF-8">
-  <title>POS เครื่องคิดเลข & QR ชำระเงิน</title>
+  <title>POS เครื่องคิดเลข & QR ชำระเงิน | พัฒนาระบบ โดย เฟรมเอง</title>
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
   <meta name="theme-color" content="#FFFDF9">
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -49,54 +49,77 @@
 
   <div class="w-full max-w-md h-full sm:h-[calc(100dvh-24px)] sm:max-h-[820px] bg-[#FFFDF9] sm:rounded-[32px] shadow-[0_12px_40px_rgba(74,59,50,0.09)] border border-[#EFE5D8] flex flex-col overflow-hidden relative">
 
-    <!-- ==================== หน้าต่างเริ่มต้นสำหรับลูกค้า (ผูกกับ Google Sheet ของลูกค้าเอง) ==================== -->
-    <div id="setup-screen" class="hidden flex-1 flex flex-col justify-between p-5 overflow-y-auto cafe-scroll">
-      <div class="my-auto space-y-3.5">
-        <div class="text-center space-y-1.5">
+    <!-- ==================== หน้าต่างเริ่มต้น: แยกโซนพนักงานเข้าร้านทันที กับโซนสร้าง/เชื่อมชีตใหม่ ==================== -->
+    <div id="setup-screen" class="hidden flex-1 flex flex-col justify-between p-4 overflow-y-auto cafe-scroll">
+      <div class="my-auto space-y-3">
+        <div class="text-center space-y-1">
           <img src="https://i.postimg.cc/G4x6VKhz/fc858998-26db-42f2-a033-fe74389573bc.png"
             alt="โลโก้แอป"
-            class="w-16 h-16 rounded-[22px] object-cover border border-[#E6DAC9] bg-white shadow-sm mx-auto">
-          <h1 class="font-bold text-base text-[#4A3B32]">เชื่อมต่อฐานข้อมูล Google Sheet ของร้านคุณ</h1>
-          <p class="text-[11px] text-[#8C7362] leading-relaxed">
-            ข้อมูลยอดขายและรูป QR ทั้งหมดจะเก็บอยู่ในไฟล์ Google Sheet ของคุณเอง 100%
-          </p>
+            class="w-14 h-14 rounded-[20px] object-cover border border-[#E6DAC9] bg-white shadow-xs mx-auto">
+          <h1 class="font-bold text-base text-[#4A3B32]">POS รับชำระ QR</h1>
+          <p class="text-[11px] text-[#8C7362]">ดึงข้อมูลสดจาก Google Sheet ของร้านโดยตรง</p>
         </div>
 
-        <div class="bg-[#F8F3EB] border border-[#E8DEC8] rounded-3xl p-4 space-y-3">
-          <div class="bg-white/90 border border-[#E6DAC9] rounded-2xl p-2.5 text-[11px] text-[#6E5649] space-y-1 leading-relaxed">
-            <div class="flex items-center justify-between">
-              <span class="font-bold text-[#4A3B32]">วิธีเตรียมไฟล์ (ทำครั้งเดียว):</span>
-              <a href="https://sheets.new" target="_blank" rel="noopener"
-                class="px-2.5 py-0.5 rounded-full bg-[#E8F3EC] border border-[#CBE2D4] text-[#3C6E4E] font-semibold hover:bg-[#DCEEE3] transition">
-                + สร้างชีตใหม่
-              </a>
-            </div>
-            <p>1. กด <strong>+ สร้างชีตใหม่</strong> เพื่อเปิด Google Sheet ใน Drive ของคุณ</p>
-            <p>2. กดปุ่ม <strong>แชร์ (Share)</strong> มุมขวาบน เลือก <strong>ทุกคนที่มีลิงก์</strong> และตั้งสิทธิ์เป็น <strong>เอดิเตอร์ (Editor)</strong></p>
-            <p>3. คัดลอกลิงก์ตารางมาวางในช่องด้านล่างนี้</p>
+        <!-- โซน 1: สำหรับพนักงาน -->
+        <div class="bg-[#EDF6F0] border border-[#CBE2D4] rounded-3xl p-3.5 space-y-2.5">
+          <div class="flex items-center justify-between">
+            <span class="font-bold text-xs text-[#2F593E] flex items-center gap-1.5">
+              <span class="w-2 h-2 rounded-full bg-[#5E9371]"></span>
+              สำหรับพนักงาน: เข้าร้านทันที
+            </span>
+            <span class="text-[10px] bg-white/85 text-[#3C6E4E] px-2 py-0.5 rounded-full font-medium border border-[#CBE2D4]">ไม่ต้องสร้างชีต</span>
           </div>
 
           <div>
-            <label class="block text-xs font-semibold text-[#4A3B32] mb-1">ลิงก์ Google Sheet ของร้านคุณ *</label>
+            <label class="block text-[11px] font-medium text-[#3F6B4E] mb-1">วางลิงก์ชีต หรือรหัสชีตของร้าน</label>
+            <input type="text" id="staff-sheet-input" placeholder="วางลิงก์ https://docs.google.com/spreadsheets/d/... หรือรหัสชีต"
+              class="w-full text-xs px-3 py-2 bg-white border border-[#C6DECf] rounded-2xl text-[#4A3B32] placeholder-[#9BB4A4] focus:outline-none focus:border-[#5E9371]">
+          </div>
+
+          <button type="button" onclick="enterShopAsStaff()" id="btn-staff-enter"
+            class="w-full py-2.5 rounded-2xl bg-[#5E9371] hover:bg-[#518263] text-white font-bold text-xs shadow-xs transition">
+            เข้าใช้งานร้านนี้ทันที
+          </button>
+        </div>
+
+        <!-- โซน 2: สำหรับเจ้าของร้าน / เปิดร้านใหม่ -->
+        <div class="bg-[#F8F3EB] border border-[#E8DEC8] rounded-3xl p-3.5 space-y-2.5">
+          <div class="flex items-center justify-between">
+            <span class="font-bold text-xs text-[#4A3B32] flex items-center gap-1.5">
+              <span class="w-2 h-2 rounded-full bg-[#8F5930]"></span>
+              สำหรับเจ้าของร้าน: เชื่อมต่อชีตใหม่
+            </span>
+            <a href="https://sheets.new" target="_blank" rel="noopener"
+              class="px-2 py-0.5 rounded-full bg-white border border-[#E2D6C5] text-[#8F5930] font-semibold text-[10px] hover:bg-[#F5EFE6] transition">
+              + สร้างชีตใหม่
+            </a>
+          </div>
+
+          <p class="text-[10px] text-[#7A6557] leading-relaxed">
+            สร้างชีตใน Drive ของคุณ แล้วกด <strong>แชร์ &gt; ทุกคนที่มีลิงก์ &gt; เอดิเตอร์ (Editor)</strong> ก่อนวางลิงก์ด้านล่าง
+          </p>
+
+          <div>
+            <label class="block text-[11px] font-medium text-[#7A6557] mb-1">ลิงก์ Google Sheet ของร้าน *</label>
             <input type="url" id="init-sheet-url" placeholder="วางลิงก์ https://docs.google.com/spreadsheets/d/..."
-              class="w-full text-xs px-3.5 py-2.5 bg-white border border-[#E4D8C7] rounded-2xl text-[#4A3B32] placeholder-[#B8A596] focus:outline-none focus:border-[#7FA98E]">
+              class="w-full text-xs px-3 py-2 bg-white border border-[#E4D8C7] rounded-2xl text-[#4A3B32] placeholder-[#B8A596] focus:outline-none focus:border-[#7FA98E]">
           </div>
 
           <div class="grid grid-cols-2 gap-2">
             <div>
-              <label class="block text-[11px] font-semibold text-[#4A3B32] mb-1">ชื่อร้านค้า</label>
+              <label class="block text-[10px] text-[#7A6557] mb-0.5">ชื่อร้านค้า</label>
               <input type="text" id="init-shop-name" placeholder="เช่น คาเฟ่ของฉัน"
-                class="w-full text-xs px-3 py-2 bg-white border border-[#E4D8C7] rounded-2xl text-[#4A3B32] placeholder-[#B8A596] focus:outline-none focus:border-[#7FA98E]">
+                class="w-full text-xs px-3 py-1.5 bg-white border border-[#E4D8C7] rounded-xl text-[#4A3B32] placeholder-[#B8A596] focus:outline-none focus:border-[#7FA98E]">
             </div>
             <div>
-              <label class="block text-[11px] font-semibold text-[#4A3B32] mb-1">เบอร์พร้อมเพย์</label>
+              <label class="block text-[10px] text-[#7A6557] mb-0.5">เบอร์พร้อมเพย์</label>
               <input type="tel" id="init-pp-id" placeholder="0812345678"
-                class="w-full text-xs px-3 py-2 bg-white border border-[#E4D8C7] rounded-2xl text-[#4A3B32] placeholder-[#B8A596] focus:outline-none focus:border-[#7FA98E]">
+                class="w-full text-xs px-3 py-1.5 bg-white border border-[#E4D8C7] rounded-xl text-[#4A3B32] placeholder-[#B8A596] focus:outline-none focus:border-[#7FA98E]">
             </div>
           </div>
 
           <button type="button" onclick="connectCustomerSheetNow()" id="btn-connect-sheet"
-            class="w-full py-3 rounded-2xl bg-[#5E9371] hover:bg-[#518263] text-white font-bold text-sm shadow-xs transition">
+            class="w-full py-2.5 rounded-2xl bg-[#6E5649] hover:bg-[#5B463B] text-white font-bold text-xs shadow-xs transition">
             เชื่อมต่อชีตร้าน & เริ่มใช้งาน
           </button>
         </div>
@@ -115,7 +138,7 @@
             <h1 id="header-shop-name" class="font-bold text-base text-[#4A3B32] leading-tight truncate">กำลังโหลด...</h1>
             <div class="flex items-center gap-1.5 mt-0.5">
               <span id="header-conn-dot" class="w-2 h-2 rounded-full bg-[#5E9371]"></span>
-              <p id="header-conn-text" class="text-[11px] text-[#9C8675] truncate">เก็บข้อมูลในชีตของคุณ</p>
+              <p id="header-conn-text" class="text-[11px] text-[#9C8675] truncate">ดึงข้อมูลสดจากชีตร้าน</p>
             </div>
           </div>
         </div>
@@ -482,12 +505,9 @@
   <div id="toast" class="fixed bottom-10 left-1/2 -translate-x-1/2 bg-[#4A3B32]/95 text-[#FFFDF9] text-xs px-4 py-2 rounded-full shadow-md opacity-0 pointer-events-none transition-opacity duration-300 z-50 whitespace-nowrap"></div>
 
   <script>
-    // สะพานเชื่อมต่อ API กลางของเฟรม
     const CENTRAL_API_URL = 'https://script.google.com/macros/s/AKfycbyFynNdq79M63lViaIsf5ASddMtux_1TOFkDFZjIntLlqNHqZ0DrXT-p_BOHI4dpa4S/exec';
 
-    const STORAGE_KEY_SHEET_ID = 'FRAME_POS_CUSTOMER_SHEET_ID';
-    const STORAGE_KEY_SHEET_URL = 'FRAME_POS_CUSTOMER_SHEET_URL';
-    const DEFAULT_SHOP_SHEET_ID = '10yKLIYyZS_jzPA1h2IwRrmYQmQBV7D9HENxroGvNoB0';
+    let currentShopSheetId = '';
 
     let appState = {
       sheetId: '',
@@ -508,7 +528,32 @@
     let currentPayAmount = 0;
     let pendingDeletePresetId = '';
 
-    let currentShopSheetId = '';
+    function extractSheetIdFromUrl(input) {
+      const raw = String(input || '').trim();
+      if (!raw) return '';
+      const match = raw.match(/\/spreadsheets\/d\/([a-zA-Z0-9-_]+)/);
+      if (match && match[1]) return match[1];
+      if (/^[a-zA-Z0-9-_]{20,}$/.test(raw)) return raw;
+      return '';
+    }
+
+    function extractSheetIdFromPathAndUrl() {
+      const pathMatch = window.location.pathname.match(/\/s\/([a-zA-Z0-9-_]{15,})/);
+      if (pathMatch && pathMatch[1]) {
+        return extractSheetIdFromUrl(pathMatch[1]);
+      }
+
+      const params = new URLSearchParams(window.location.search);
+      const fromQuery = extractSheetIdFromUrl(params.get('sheet'));
+      if (fromQuery) return fromQuery;
+
+      const fullUrlMatch = window.location.href.match(/sheet=([a-zA-Z0-9-_]{15,})/);
+      if (fullUrlMatch && fullUrlMatch[1]) {
+        return extractSheetIdFromUrl(fullUrlMatch[1]);
+      }
+
+      return '';
+    }
 
     function getActiveSheetId() {
       if (currentShopSheetId) return currentShopSheetId;
@@ -519,15 +564,16 @@
       return currentShopSheetId;
     }
 
-    function extractSheetIdFromUrl(input) {
-      const raw = String(input || '').trim();
-      const match = raw.match(/\/spreadsheets\/d\/([a-zA-Z0-9-_]+)/);
-      if (match && match[1]) return match[1];
-      if (/^[a-zA-Z0-9-_]{20,}$/.test(raw)) return raw;
-      return '';
+    function setUrlToShopPath(sheetId) {
+      const targetPath = '/s/' + encodeURIComponent(sheetId);
+      if (window.location.pathname !== targetPath || window.location.search) {
+        try {
+          window.history.replaceState({}, document.title, targetPath);
+        } catch (e) {}
+      }
     }
 
-async function callBackend(action, data = {}, customSheetId = '') {
+    async function callBackend(action, data = {}, customSheetId = '') {
       const targetSheetId = customSheetId || getActiveSheetId();
       const response = await fetch(CENTRAL_API_URL, {
         method: 'POST',
@@ -551,8 +597,38 @@ async function callBackend(action, data = {}, customSheetId = '') {
       return json.data;
     }
 
-    // เชื่อมต่อ Google Sheet ของลูกค้าครั้งแรก
-async function connectCustomerSheetNow() {
+    // พนักงานวางลิงก์ชีตหรือรหัสชีตเพื่อเข้าร้านทันที (ดึงสดจากชีต ไม่ใช้ localStorage)
+    async function enterShopAsStaff() {
+      const rawInput = document.getElementById('staff-sheet-input').value.trim();
+      const sheetId = extractSheetIdFromUrl(rawInput);
+
+      if (!sheetId) {
+        showToast('กรุณาวางลิงก์ Google Sheet หรือรหัสชีตของร้านให้ถูกต้อง');
+        return;
+      }
+
+      const btn = document.getElementById('btn-staff-enter');
+      btn.disabled = true;
+      btn.textContent = 'กำลังโหลดข้อมูลร้าน...';
+
+      try {
+        const data = await callBackend('getInitialData', {}, sheetId);
+        currentShopSheetId = sheetId;
+        setUrlToShopPath(sheetId);
+        appState = data;
+        showMainAppShell();
+        renderAllUI();
+        showToast('เข้าใช้งานร้าน "' + (data.settings?.shopName || 'ร้านค้า') + '" เรียบร้อย!');
+      } catch (err) {
+        showToast(err.message);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'เข้าใช้งานร้านนี้ทันที';
+      }
+    }
+
+    // เจ้าของร้านเชื่อมต่อชีตใหม่
+    async function connectCustomerSheetNow() {
       const rawSheetUrl = document.getElementById('init-sheet-url').value.trim();
       const sheetId = extractSheetIdFromUrl(rawSheetUrl);
       const shopName = document.getElementById('init-shop-name').value.trim();
@@ -587,7 +663,7 @@ async function connectCustomerSheetNow() {
       }
     }
 
-    // ==================== คืนค่าโรงงาน / ลบร้านค้า ====================
+    // คืนค่าโรงงาน / ลบร้านค้า
     function openFactoryResetModal() {
       document.getElementById('factory-reset-modal').classList.remove('hidden');
     }
@@ -596,7 +672,7 @@ async function connectCustomerSheetNow() {
       document.getElementById('factory-reset-modal').classList.add('hidden');
     }
 
-async function executeFactoryReset(wipeSheetData) {
+    async function executeFactoryReset(wipeSheetData) {
       const btnFull = document.getElementById('btn-full-factory-reset');
       const btnDisc = document.getElementById('btn-disconnect-only');
       const btnCancel = document.getElementById('btn-cancel-reset');
@@ -635,6 +711,7 @@ async function executeFactoryReset(wipeSheetData) {
 
       clearAll();
       clearQrPreview();
+      document.getElementById('staff-sheet-input').value = '';
       document.getElementById('init-sheet-url').value = '';
       document.getElementById('init-shop-name').value = '';
       document.getElementById('init-pp-id').value = '';
@@ -660,53 +737,7 @@ async function executeFactoryReset(wipeSheetData) {
       document.getElementById('main-app-shell').classList.remove('hidden');
     }
 
-function extractSheetIdFromAnyLocation() {
-      const params = new URLSearchParams(window.location.search);
-      const fromQuery = extractSheetIdFromUrl(params.get('sheet'));
-      if (fromQuery) return fromQuery;
-
-      const hash = window.location.hash || '';
-      const hashMatch = hash.match(/sheet=([a-zA-Z0-9-_]{15,})/);
-      if (hashMatch && hashMatch[1]) {
-        return extractSheetIdFromUrl(hashMatch[1]);
-      }
-
-      const fullUrlMatch = window.location.href.match(/sheet=([a-zA-Z0-9-_]{15,})/);
-      if (fullUrlMatch && fullUrlMatch[1]) {
-        return extractSheetIdFromUrl(fullUrlMatch[1]);
-      }
-
-      return '';
-    }
-
-    function extractSheetIdFromPathAndUrl() {
-      const pathMatch = window.location.pathname.match(/\/s\/([a-zA-Z0-9-_]{15,})/);
-      if (pathMatch && pathMatch[1]) {
-        return extractSheetIdFromUrl(pathMatch[1]);
-      }
-
-      const params = new URLSearchParams(window.location.search);
-      const fromQuery = extractSheetIdFromUrl(params.get('sheet'));
-      if (fromQuery) return fromQuery;
-
-      const fullUrlMatch = window.location.href.match(/sheet=([a-zA-Z0-9-_]{15,})/);
-      if (fullUrlMatch && fullUrlMatch[1]) {
-        return extractSheetIdFromUrl(fullUrlMatch[1]);
-      }
-
-      return '';
-    }
-
-function setUrlToShopPath(sheetId) {
-  const targetUrl = '/?sheet=' + encodeURIComponent(sheetId);
-  if (window.location.pathname + window.location.search !== targetUrl) {
-    try {
-      window.history.replaceState({}, document.title, targetUrl);
-    } catch (e) {}
-  }
-}
-
-  async function bootApplication() {
+    async function bootApplication() {
       const sheetId = getActiveSheetId();
       if (!sheetId) {
         showSetupScreen();
@@ -727,10 +758,10 @@ function setUrlToShopPath(sheetId) {
       }
     }
 
-function copyShareableShopLink() {
+    function copyShareableShopLink() {
       const sheetId = getActiveSheetId();
       if (!sheetId) return;
-      const shareUrl = window.location.origin + '/?sheet=' + encodeURIComponent(sheetId);
+      const shareUrl = window.location.origin + '/s/' + encodeURIComponent(sheetId);
       navigator.clipboard.writeText(shareUrl).then(() => {
         showToast('คัดลอกลิงก์ร้านแล้ว ส่งให้พนักงานเปิดใช้งานได้เลย');
       }).catch(() => {

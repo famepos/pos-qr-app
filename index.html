@@ -161,7 +161,7 @@
         </button>
       </nav>
 
-      <!-- ==================== TAB 1: เครื่องคิดเลข ==================== -->
+   <!-- ==================== TAB 1: เครื่องคิดเลข ==================== -->
       <main id="view-calc" class="flex-1 flex flex-col justify-between px-4 pb-3 pt-1.5 gap-2.5 overflow-hidden">
         <div class="bg-gradient-to-br from-[#F8F3EB] to-[#F1EAE0] border border-[#E6DAC9] rounded-[26px] p-4 text-right flex flex-col justify-end min-h-[112px] shadow-inner shrink-0">
           <div id="calc-expression" class="text-[#9E8776] text-sm h-5 overflow-x-auto no-scrollbar whitespace-nowrap"></div>
@@ -195,14 +195,17 @@
           <button onclick="appendNumber('1')" class="calc-btn bg-white border border-[#EAE0D2] border-b-[3px] text-[#4A3B32] font-semibold text-xl rounded-2xl flex items-center justify-center">1</button>
           <button onclick="appendNumber('2')" class="calc-btn bg-white border border-[#EAE0D2] border-b-[3px] text-[#4A3B32] font-semibold text-xl rounded-2xl flex items-center justify-center">2</button>
           <button onclick="appendNumber('3')" class="calc-btn bg-white border border-[#EAE0D2] border-b-[3px] text-[#4A3B32] font-semibold text-xl rounded-2xl flex items-center justify-center">3</button>
-          <button onclick="calculateResult()" class="calc-btn bg-[#6E5649] border border-[#564237] border-b-[3px] text-white font-bold text-xl rounded-2xl flex items-center justify-center">=</button>
+          <button onclick="openCashModal()" class="calc-btn bg-[#8F5930] hover:bg-[#7A4A25] border border-[#734420] border-b-[3px] text-white font-bold text-xs rounded-2xl px-1 leading-tight flex flex-col items-center justify-center shadow-xs">
+            <span>เงินสด</span>
+            <span class="text-[10px] font-medium opacity-95">ทอนเงิน</span>
+          </button>
 
           <button onclick="appendNumber('0')" class="calc-btn bg-white border border-[#EAE0D2] border-b-[3px] text-[#4A3B32] font-semibold text-xl rounded-2xl flex items-center justify-center">0</button>
-          <button onclick="appendNumber('00')" class="calc-btn bg-white border border-[#EAE0D2] border-b-[3px] text-[#4A3B32] font-semibold text-lg rounded-2xl flex items-center justify-center">00</button>
           <button onclick="appendDot()" class="calc-btn bg-white border border-[#EAE0D2] border-b-[3px] text-[#4A3B32] font-bold text-xl rounded-2xl flex items-center justify-center">.</button>
-          <button onclick="openPaymentModal()" class="calc-btn bg-[#5E9371] hover:bg-[#518263] border border-[#497659] border-b-[3px] text-white font-bold text-sm rounded-2xl px-1 leading-tight flex flex-col items-center justify-center shadow-sm">
+          <button onclick="calculateResult()" class="calc-btn bg-[#6E5649] border border-[#564237] border-b-[3px] text-white font-bold text-xl rounded-2xl flex items-center justify-center">=</button>
+          <button onclick="openPaymentModal()" class="calc-btn bg-[#5E9371] hover:bg-[#518263] border border-[#497659] border-b-[3px] text-white font-bold text-xs rounded-2xl px-1 leading-tight flex flex-col items-center justify-center shadow-sm">
             <span>รับเงิน</span>
-            <span class="text-[11px] font-medium opacity-95">สแกน QR</span>
+            <span class="text-[10px] font-medium opacity-95">สแกน QR</span>
           </button>
         </div>
       </main>
@@ -446,6 +449,47 @@
     </div>
   </div>
 
+<!-- ==================== MODAL 1.5: หน้าจอรับเงินสด & คำนวณเงินทอน ==================== -->
+  <div id="cash-modal" class="fixed inset-0 bg-[#3B2E26]/45 backdrop-blur-xs z-50 hidden flex items-center justify-center p-3">
+    <div class="bg-[#FFFDF9] w-full max-w-[380px] rounded-[32px] overflow-hidden shadow-2xl border border-[#EFE5D8] flex flex-col">
+      <div class="bg-[#F8F3EB] px-5 py-3 flex justify-between items-center border-b border-[#EAE0D2]">
+        <span class="font-bold text-sm text-[#4A3B32]">รับเงินสด & คำนวณเงินทอน</span>
+        <button onclick="closeCashModal()" class="w-7 h-7 rounded-full bg-white text-[#8C7362] hover:text-[#4A3B32] flex items-center justify-center text-sm border border-[#E6DAC9]">✕</button>
+      </div>
+
+      <div class="p-4 space-y-3">
+        <div class="bg-[#F8F3EB] border border-[#E8DEC8] rounded-2xl p-3 flex items-center justify-between">
+          <span class="text-xs text-[#7A6557]">ยอดชำระทั้งหมด</span>
+          <span id="cash-total-display" class="text-xl font-bold text-[#4A3B32]">฿ 0.00</span>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-[#4A3B32] mb-1">จำนวนเงินที่รับจากลูกค้า (บาท)</label>
+          <input type="number" id="cash-received-input" inputmode="decimal" oninput="updateCashChange()"
+            placeholder="0.00"
+            class="w-full text-2xl font-bold px-3.5 py-2 bg-white border border-[#E4D8C7] rounded-2xl text-[#4A3B32] focus:outline-none focus:border-[#5E9371]">
+          <div id="cash-quick-buttons" class="grid grid-cols-4 gap-1.5 mt-2"></div>
+        </div>
+
+        <div class="bg-[#EDF6F0] border border-[#CBE2D4] rounded-2xl p-3.5 text-center">
+          <p class="text-xs text-[#5C876B]">เงินทอน</p>
+          <p id="cash-change-display" class="text-3xl font-bold text-[#3C6E4E] mt-0.5">฿ 0.00</p>
+          <p id="cash-short-warning" class="hidden text-[11px] text-[#C64B59] font-medium mt-1">รับเงินมาน้อยกว่ายอดชำระ</p>
+        </div>
+      </div>
+
+      <div class="p-3.5 bg-[#F8F3EB] border-t border-[#EAE0D2] grid grid-cols-2 gap-2.5">
+        <button onclick="closeCashModal()" class="py-3 rounded-2xl bg-white border border-[#E2D6C5] text-[#6E5649] font-semibold text-sm">
+          ยกเลิก
+        </button>
+        <button onclick="confirmCashReceived()" id="btn-confirm-cash"
+          class="py-3 rounded-2xl bg-[#5E9371] hover:bg-[#518263] disabled:opacity-45 text-white font-bold text-sm shadow-xs transition">
+          ✓ บันทึกเงินสด
+        </button>
+      </div>
+    </div>
+  </div>
+
   <!-- ==================== MODAL 2: หน้าต่างยืนยันการลบป้าย QR ==================== -->
   <div id="delete-confirm-modal" class="fixed inset-0 bg-[#3B2E26]/45 backdrop-blur-xs z-50 hidden flex items-center justify-center p-4">
     <div class="bg-[#FFFDF9] w-full max-w-[320px] rounded-[30px] p-5 shadow-2xl border border-[#EFE5D8] text-center">
@@ -529,6 +573,7 @@
     let currentPayAmount = 0;
     let pendingDeletePresetId = '';
     let currentShopSheetId = '';
+    let cashPayAmount = 0;
 
 function extractSheetIdFromUrl(input) {
       const raw = String(input || '').trim();
@@ -1284,6 +1329,121 @@ function copyShareableShopLink() {
       } finally {
         btn.disabled = false;
         btn.textContent = '✓ รับเงินเรียบร้อย';
+      }
+    }
+
+    
+
+    function formatBaht(num) {
+      return '฿ ' + Number(num || 0).toLocaleString('th-TH', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
+
+    function openCashModal() {
+      const total = calculateResult();
+      if (total <= 0) {
+        showToast('กรุณากดจำนวนเงินมากกว่า 0 บาท');
+        return;
+      }
+      cashPayAmount = total;
+      document.getElementById('cash-total-display').textContent = formatBaht(total);
+
+      const inputEl = document.getElementById('cash-received-input');
+      inputEl.value = '';
+      renderCashQuickButtons(total);
+      updateCashChange();
+
+      document.getElementById('cash-modal').classList.remove('hidden');
+      setTimeout(() => inputEl.focus(), 50);
+    }
+
+    function closeCashModal() {
+      document.getElementById('cash-modal').classList.add('hidden');
+    }
+
+    function renderCashQuickButtons(total) {
+      const container = document.getElementById('cash-quick-buttons');
+      const candidates = [
+        Math.ceil(total),
+        100,
+        500,
+        1000
+      ].filter((v, idx, arr) => v >= total && arr.indexOf(v) === idx).sort((a, b) => a - b).slice(0, 4);
+
+      if (candidates.length === 0) {
+        candidates.push(Math.ceil(total / 100) * 100 || total);
+      }
+
+      container.innerHTML = candidates.map(amt => `
+        <button type="button" onclick="setCashReceived(${amt})"
+          class="py-1.5 rounded-xl bg-white hover:bg-[#F5EFE6] border border-[#E2D6C5] text-[#4A3B32] font-semibold text-xs transition">
+          ฿${amt.toLocaleString('th-TH')}
+        </button>
+      `).join('');
+    }
+
+    function setCashReceived(amt) {
+      document.getElementById('cash-received-input').value = String(amt);
+      updateCashChange();
+    }
+
+    function updateCashChange() {
+      const rawVal = parseFloat(document.getElementById('cash-received-input').value);
+      const received = isNaN(rawVal) ? 0 : rawVal;
+      const diff = Math.round((received - cashPayAmount) * 100) / 100;
+
+      const changeEl = document.getElementById('cash-change-display');
+      const warnEl = document.getElementById('cash-short-warning');
+      const btnConfirm = document.getElementById('btn-confirm-cash');
+
+      if (received < cashPayAmount) {
+        changeEl.textContent = formatBaht(0);
+        changeEl.classList.remove('text-[#3C6E4E]');
+        changeEl.classList.add('text-[#C64B59]');
+        warnEl.classList.toggle('hidden', received === 0);
+        btnConfirm.disabled = true;
+      } else {
+        changeEl.textContent = formatBaht(diff);
+        changeEl.classList.remove('text-[#C64B59]');
+        changeEl.classList.add('text-[#3C6E4E]');
+        warnEl.classList.add('hidden');
+        btnConfirm.disabled = false;
+      }
+    }
+
+    async function confirmCashReceived() {
+      const rawVal = parseFloat(document.getElementById('cash-received-input').value);
+      const received = isNaN(rawVal) ? 0 : rawVal;
+      if (received < cashPayAmount) {
+        showToast('จำนวนเงินที่รับมาน้อยกว่ายอดชำระ');
+        return;
+      }
+
+      const change = Math.round((received - cashPayAmount) * 100) / 100;
+      const userNote = document.getElementById('tx-note').value.trim();
+      const cashDetail = `รับ ฿${received.toLocaleString('th-TH', { minimumFractionDigits: 2 })} ทอน ฿${change.toLocaleString('th-TH', { minimumFractionDigits: 2 })}`;
+      const finalNote = userNote ? `${userNote} (${cashDetail})` : cashDetail;
+
+      const btn = document.getElementById('btn-confirm-cash');
+      btn.disabled = true;
+      btn.textContent = 'กำลังบันทึก...';
+
+      try {
+        const res = await callBackend('recordTransaction', {
+          amount: cashPayAmount,
+          method: 'เงินสด',
+          note: finalNote
+        });
+        appState.recentTransactions = res.recent;
+        appState.todaySummary = res.summary;
+        renderAllUI();
+        closeCashModal();
+        clearAll();
+        showToast(`รับเงินสด ${formatBaht(cashPayAmount)} • ทอน ${formatBaht(change)}`);
+      } catch (err) {
+        showToast(err.message);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = '✓ บันทึกเงินสด';
       }
     }
 

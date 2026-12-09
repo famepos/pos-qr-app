@@ -1737,24 +1737,20 @@ async function executeDeletePreset() {
       cancelBtn.disabled = true;
       btn.textContent = 'กำลังลบ...';
 
-      // อัปเดตหน้าแอปทันทีไม่รอรีหน้า
-      const previousPresets = Array.isArray(appState.presets) ? [...appState.presets] : [];
-      appState.presets = previousPresets.filter(item => String(item.id || '').trim() !== targetId);
-      renderPresetsList();
-      closeDeleteModal();
-
       try {
         const updatedPresets = await callBackend('deleteQrPreset', { id: targetId });
         if (Array.isArray(updatedPresets)) {
           appState.presets = updatedPresets;
-          renderPresetsList();
+        } else {
+          appState.presets = (appState.presets || []).filter(
+            item => String(item.id || '').trim() !== targetId
+          );
         }
-        showToast('ลบรูป QR เรียบร้อย');
-      } catch (err) {
-        // หากลบในชีตไม่สำเร็จ ให้คืนรายการเดิมและแจ้งเตือน
-        appState.presets = previousPresets;
         renderPresetsList();
-        showToast(err.message || 'ลบไม่สำเร็จ');
+        closeDeleteModal();
+        showToast('ลบถาวรทั้งในแอปและชีตเรียบร้อย');
+      } catch (err) {
+        showToast(err.message || 'ลบข้อมูลในชีตไม่สำเร็จ');
       } finally {
         btn.disabled = false;
         cancelBtn.disabled = false;

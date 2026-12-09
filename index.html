@@ -1727,9 +1727,9 @@ function compressImageForSheetCell(img) {
       document.getElementById('delete-confirm-modal').classList.add('hidden');
     }
 
-    async function executeDeletePreset() {
+async function executeDeletePreset() {
       if (!pendingDeletePresetId) return;
-      const targetId = pendingDeletePresetId;
+      const targetId = String(pendingDeletePresetId).trim();
       const btn = document.getElementById('btn-confirm-delete');
       const cancelBtn = document.getElementById('btn-cancel-delete');
 
@@ -1737,15 +1737,24 @@ function compressImageForSheetCell(img) {
       cancelBtn.disabled = true;
       btn.textContent = 'กำลังลบ...';
 
+      // อัปเดตหน้าแอปทันทีไม่รอรีหน้า
+      const previousPresets = Array.isArray(appState.presets) ? [...appState.presets] : [];
+      appState.presets = previousPresets.filter(item => String(item.id || '').trim() !== targetId);
+      renderPresetsList();
+      closeDeleteModal();
+
       try {
         const updatedPresets = await callBackend('deleteQrPreset', { id: targetId });
-        appState.presets = updatedPresets;
-        renderPresetsList();
-        closeDeleteModal();
+        if (Array.isArray(updatedPresets)) {
+          appState.presets = updatedPresets;
+          renderPresetsList();
+        }
         showToast('ลบรูป QR เรียบร้อย');
       } catch (err) {
-        closeDeleteModal();
-        showToast(err.message);
+        // หากลบในชีตไม่สำเร็จ ให้คืนรายการเดิมและแจ้งเตือน
+        appState.presets = previousPresets;
+        renderPresetsList();
+        showToast(err.message || 'ลบไม่สำเร็จ');
       } finally {
         btn.disabled = false;
         cancelBtn.disabled = false;

@@ -655,25 +655,35 @@
       document.getElementById('main-app-shell').classList.remove('hidden');
     }
 
-async function bootApplication() {
+function extractSheetIdFromAnyLocation() {
       const params = new URLSearchParams(window.location.search);
-      const sheetParam = extractSheetIdFromUrl(params.get('sheet'));
-      if (sheetParam) {
-        localStorage.setItem(STORAGE_KEY_SHEET_ID, sheetParam);
+      const fromQuery = extractSheetIdFromUrl(params.get('sheet'));
+      if (fromQuery) return fromQuery;
+
+      const hash = window.location.hash || '';
+      const hashMatch = hash.match(/sheet=([a-zA-Z0-9-_]{15,})/);
+      if (hashMatch && hashMatch[1]) {
+        return extractSheetIdFromUrl(hashMatch[1]);
+      }
+
+      const fullUrlMatch = window.location.href.match(/sheet=([a-zA-Z0-9-_]{15,})/);
+      if (fullUrlMatch && fullUrlMatch[1]) {
+        return extractSheetIdFromUrl(fullUrlMatch[1]);
+      }
+
+      return '';
+    }
+
+    async function bootApplication() {
+      const sheetFromUrl = extractSheetIdFromAnyLocation();
+      if (sheetFromUrl) {
+        localStorage.setItem(STORAGE_KEY_SHEET_ID, sheetFromUrl);
       }
 
       const sheetId = getSavedSheetId();
       if (!sheetId) {
         showSetupScreen();
         return;
-      }
-
-      // คง ?sheet=... ไว้บน URL เสมอ เพื่อให้กด "เพิ่มลงหน้าจอโฮม" แล้วพารามิเตอร์ติดไปด้วย
-      const expectedSearch = '?sheet=' + encodeURIComponent(sheetId);
-      if (window.location.search !== expectedSearch) {
-        try {
-          window.history.replaceState({}, document.title, window.location.pathname + expectedSearch);
-        } catch (e) {}
       }
 
       showMainAppShell();

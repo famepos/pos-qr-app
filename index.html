@@ -43,6 +43,23 @@
       background-color: #D8C9B6;
       border-radius: 9999px;
     }
+
+    .channel-scroll {
+      scrollbar-width: thin;
+      scrollbar-color: #CBB9A3 #F5EFE6;
+    }
+    .channel-scroll::-webkit-scrollbar {
+      height: 5px;
+    }
+    .channel-scroll::-webkit-scrollbar-track {
+      background: #F5EFE6;
+      border-radius: 9999px;
+    }
+    .channel-scroll::-webkit-scrollbar-thumb {
+      background-color: #CBB9A3;
+      border-radius: 9999px;
+    }
+    
   </style>
 </head>
 <body class="h-[100dvh] overflow-hidden flex items-center justify-center sm:p-3">
@@ -402,7 +419,17 @@
       </div>
 
 <div class="px-3.5 pt-2.5 shrink-0">
-        <div id="modal-channel-tabs" class="flex flex-nowrap items-center gap-2 overflow-x-auto no-scrollbar pb-2"></div>
+        <div class="flex items-center gap-1">
+          <button type="button" onclick="scrollPaymentChannels(-140)" title="เลื่อนซ้าย"
+            class="w-6 h-8 rounded-full bg-[#F8F3EB] hover:bg-[#EFE5D8] border border-[#E4D8C7] text-[#7A6557] text-xs font-bold flex items-center justify-center shrink-0 transition">
+            ‹
+          </button>
+          <div id="modal-channel-tabs" class="flex-1 flex flex-nowrap items-center gap-2 overflow-x-auto channel-scroll pb-1.5"></div>
+          <button type="button" onclick="scrollPaymentChannels(140)" title="เลื่อนขวา"
+            class="w-6 h-8 rounded-full bg-[#F8F3EB] hover:bg-[#EFE5D8] border border-[#E4D8C7] text-[#7A6557] text-xs font-bold flex items-center justify-center shrink-0 transition">
+            ›
+          </button>
+        </div>
       </div>
 
       <div class="p-3 flex-1 flex flex-col items-center justify-center overflow-y-auto">
@@ -1862,6 +1889,12 @@ async function openCashModal() {
           <span class="font-bold text-sm text-[#467D5A]">+฿${tx.amount.toLocaleString('th-TH', { minimumFractionDigits: 2 })}</span>
         </div>
       `).join('');
+    }
+
+    function scrollPaymentChannels(offset) {
+      const container = document.getElementById('modal-channel-tabs');
+      if (!container) return;
+      container.scrollBy({ left: offset, behavior: 'smooth' });
     }
   </script>
 </body>

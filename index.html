@@ -1111,7 +1111,7 @@ function getCurrentCalcNumber() {
       document.getElementById('calc-expression').textContent = `${baseAmountBeforeDiscount} − ฿${discAmt} (${label})`;
     }
 
-    function calculateResult() {
+function calculateResult() {
       if (calcTokens.length === 0) return parseFloat(currentInput) || 0;
 
       const fullTokens = [...calcTokens, currentInput];
@@ -1122,39 +1122,43 @@ function getCurrentCalcNumber() {
         return t;
       }).join(' ');
 
-      const total = evaluateTokens(fullTokens);
+      const rawTotal = evaluateTokens(fullTokens);
+      lastCashCalc = null;
 
-      if (fullTokens.length === 3 && fullTokens[1] === '-') {
-        const received = parseFloat(fullTokens[0]);
-        const sale = parseFloat(fullTokens[2]);
-        if (!isNaN(received) && !isNaN(sale) && sale > 0 && received >= sale) {
+      // กรณีจบด้วย "- เงินที่ลูกค้าให้มา" เช่น 590 - 1000 หรือ 200 + 399 - 9 - 1000
+      if (fullTokens.length >= 3 && fullTokens[fullTokens.length - 2] === '-') {
+        const received = parseFloat(fullTokens[fullTokens.length - 1]);
+        const beforeTokens = fullTokens.slice(0, -2);
+        const sale = evaluateTokens(beforeTokens);
+
+        if (!isNaN(received) && sale > 0 && received >= sale) {
+          const change = Math.round((received - sale) * 100) / 100;
           lastCashCalc = {
             saleAmount: Math.round(sale * 100) / 100,
             receivedAmount: Math.round(received * 100) / 100,
-            changeAmount: Math.round(total * 100) / 100,
+            changeAmount: change,
             formulaText: prettyExpr
           };
-        } else {
-          lastCashCalc = null;
         }
-      } else {
-        lastCashCalc = null;
       }
 
+      // ถ้าผลลัพธ์ติดลบ (เช่น 590 - 1000 ได้ -410) ให้แสดงเงินทอนเป็นบวก (410)
+      const displayNumber = (lastCashCalc && rawTotal < 0) ? Math.abs(rawTotal) : rawTotal;
+
       calcTokens = [];
-      currentInput = String(total);
+      currentInput = String(displayNumber);
       shouldResetInput = true;
       baseAmountBeforeDiscount = null;
       updateCalcDisplay();
 
       const exprEl = document.getElementById('calc-expression');
       if (lastCashCalc) {
-        exprEl.textContent = `${lastCashCalc.formulaText} (ยอดขาย ${lastCashCalc.saleAmount} | รับ ${lastCashCalc.receivedAmount} | ทอน ${lastCashCalc.changeAmount})`;
+        exprEl.textContent = `${lastCashCalc.formulaText}  (ยอดขาย ${lastCashCalc.saleAmount} | รับ ${lastCashCalc.receivedAmount} | ทอน ${lastCashCalc.changeAmount})`;
       } else {
         exprEl.textContent = prettyExpr;
       }
 
-      return total;
+      return lastCashCalc ? lastCashCalc.saleAmount : rawTotal;
     }
 
     // ==================== EMVCo THAI QR GENERATOR & TLV REBUILDER ====================
@@ -1530,7 +1534,7 @@ async function openCashModal() {
         showToast(err.message);
       }
     }
-
+    
     function closeCashModal() {
       document.getElementById('cash-modal').classList.add('hidden');
     }

@@ -508,8 +508,15 @@
     let currentPayAmount = 0;
     let pendingDeletePresetId = '';
 
-    function getSavedSheetId() {
-      return (localStorage.getItem(STORAGE_KEY_SHEET_ID) || '').trim();
+    let currentShopSheetId = '';
+
+    function getActiveSheetId() {
+      if (currentShopSheetId) return currentShopSheetId;
+      const fromLink = extractSheetIdFromPathAndUrl();
+      if (fromLink) {
+        currentShopSheetId = fromLink;
+      }
+      return currentShopSheetId;
     }
 
     function extractSheetIdFromUrl(input) {
@@ -520,8 +527,8 @@
       return '';
     }
 
-    async function callBackend(action, data = {}, customSheetId = '') {
-      const targetSheetId = customSheetId || getSavedSheetId();
+async function callBackend(action, data = {}, customSheetId = '') {
+      const targetSheetId = customSheetId || getActiveSheetId();
       const response = await fetch(CENTRAL_API_URL, {
         method: 'POST',
         redirect: 'follow',
@@ -545,7 +552,7 @@
     }
 
     // เชื่อมต่อ Google Sheet ของลูกค้าครั้งแรก
-    async function connectCustomerSheetNow() {
+async function connectCustomerSheetNow() {
       const rawSheetUrl = document.getElementById('init-sheet-url').value.trim();
       const sheetId = extractSheetIdFromUrl(rawSheetUrl);
       const shopName = document.getElementById('init-shop-name').value.trim();
@@ -566,11 +573,8 @@
           ppId: ppId
         }, sheetId);
 
-        localStorage.setItem(STORAGE_KEY_SHEET_ID, res.sheetId);
-        if (res.sheetUrl) {
-          localStorage.setItem(STORAGE_KEY_SHEET_URL, res.sheetUrl);
-        }
-
+        currentShopSheetId = res.sheetId;
+        setUrlToShopPath(res.sheetId);
         appState = res.initialData;
         showMainAppShell();
         renderAllUI();
@@ -592,7 +596,7 @@
       document.getElementById('factory-reset-modal').classList.add('hidden');
     }
 
-    async function executeFactoryReset(wipeSheetData) {
+async function executeFactoryReset(wipeSheetData) {
       const btnFull = document.getElementById('btn-full-factory-reset');
       const btnDisc = document.getElementById('btn-disconnect-only');
       const btnCancel = document.getElementById('btn-cancel-reset');
@@ -601,10 +605,10 @@
       btnDisc.disabled = true;
       btnCancel.disabled = true;
 
-      if (wipeSheetData) {
+      if (wipeSheetData && getActiveSheetId()) {
         btnFull.textContent = 'กำลังล้างข้อมูลในชีต...';
         try {
-          await callBackend('factoryResetSheet', {});
+          await callBackend('factoryResetSheet', {}, getActiveSheetId());
         } catch (err) {
           showToast(err.message);
           btnFull.disabled = false;
@@ -615,10 +619,7 @@
         }
       }
 
-      // ล้างค่าในเครื่องทั้งหมดและรีเซ็ต State เป็นแอปเปล่า
-      localStorage.removeItem(STORAGE_KEY_SHEET_ID);
-      localStorage.removeItem(STORAGE_KEY_SHEET_URL);
-
+      currentShopSheetId = '';
       appState = {
         sheetId: '',
         sheetUrl: '',
@@ -627,6 +628,10 @@
         recentTransactions: [],
         todaySummary: { total: 0, count: 0, byMethod: {} }
       };
+
+      try {
+        window.history.replaceState({}, document.title, '/');
+      } catch (e) {}
 
       clearAll();
       clearQrPreview();
@@ -674,42 +679,62 @@ function extractSheetIdFromAnyLocation() {
       return '';
     }
 
-    async function bootApplication() {
-      const sheetFromUrl = extractSheetIdFromAnyLocation();
-      if (sheetFromUrl) {
-        localStorage.setItem(STORAGE_KEY_SHEET_ID, sheetFromUrl);
+    function extractSheetIdFromPathAndUrl() {
+      const pathMatch = window.location.pathname.match(/\/s\/([a-zA-Z0-9-_]{15,})/);
+      if (pathMatch && pathMatch[1]) {
+        return extractSheetIdFromUrl(pathMatch[1]);
       }
 
-      const sheetId = getSavedSheetId();
+      const params = new URLSearchParams(window.location.search);
+      const fromQuery = extractSheetIdFromUrl(params.get('sheet'));
+      if (fromQuery) return fromQuery;
+
+      const fullUrlMatch = window.location.href.match(/sheet=([a-zA-Z0-9-_]{15,})/);
+      if (fullUrlMatch && fullUrlMatch[1]) {
+        return extractSheetIdFromUrl(fullUrlMatch[1]);
+      }
+
+      return '';
+    }
+
+function setUrlToShopPath(sheetId) {
+      const targetPath = '/s/' + encodeURIComponent(sheetId);
+      if (window.location.pathname !== targetPath || window.location.search) {
+        try {
+          window.history.replaceState({}, document.title, targetPath);
+        } catch (e) {}
+      }
+    }
+
+  async function bootApplication() {
+      const sheetId = getActiveSheetId();
       if (!sheetId) {
         showSetupScreen();
         return;
       }
 
+      setUrlToShopPath(sheetId);
       showMainAppShell();
+
       try {
         const data = await callBackend('getInitialData', {}, sheetId);
         appState = data;
-        if (data.sheetUrl) {
-          localStorage.setItem(STORAGE_KEY_SHEET_URL, data.sheetUrl);
-        }
         renderAllUI();
       } catch (err) {
         showToast(err.message);
-        localStorage.removeItem(STORAGE_KEY_SHEET_ID);
-        localStorage.removeItem(STORAGE_KEY_SHEET_URL);
+        currentShopSheetId = '';
         showSetupScreen();
       }
     }
 
-    function copyShareableShopLink() {
-      const sheetId = getSavedSheetId();
+function copyShareableShopLink() {
+      const sheetId = getActiveSheetId();
       if (!sheetId) return;
-      const shareUrl = window.location.origin + window.location.pathname + '?sheet=' + encodeURIComponent(sheetId);
+      const shareUrl = window.location.origin + '/s/' + encodeURIComponent(sheetId);
       navigator.clipboard.writeText(shareUrl).then(() => {
-        showToast('คัดลอกลิงก์ร้านแล้ว ส่งเปิดบนเครื่องอื่นในร้านได้ทันที');
+        showToast('คัดลอกลิงก์ร้านแล้ว ส่งให้พนักงานเปิดใช้งานได้เลย');
       }).catch(() => {
-        showToast('ไม่สามารถคัดลอกได้ กรุณาคัดลอก URL จากแถบด้านบน');
+        showToast('ไม่สามารถคัดลอกได้ กรุณาคัดลอกลิงก์: ' + shareUrl);
       });
     }
 
@@ -1426,7 +1451,7 @@ function extractSheetIdFromAnyLocation() {
       document.getElementById('set-shop-name').value = appState.settings.shopName;
       document.getElementById('set-pp-id').value = appState.settings.ppId;
 
-      const sheetUrl = appState.sheetUrl || localStorage.getItem(STORAGE_KEY_SHEET_URL) || '';
+      const sheetUrl = appState.sheetUrl || '';
       const sheetBtn = document.getElementById('btn-open-shop-sheet');
       if (sheetUrl) {
         sheetBtn.href = sheetUrl;

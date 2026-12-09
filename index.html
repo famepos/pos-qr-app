@@ -574,6 +574,7 @@
     let pendingDeletePresetId = '';
     let currentShopSheetId = '';
     let cashPayAmount = 0;
+    let lastCashCalc = null;
 
 function extractSheetIdFromUrl(input) {
       const raw = String(input || '').trim();
@@ -964,10 +965,11 @@ function copyShareableShopLink() {
       expr.textContent = prettyTokens.join(' ');
     }
 
-    function appendNumber(digit) {
+function appendNumber(digit) {
       if (shouldResetInput) {
         currentInput = (digit === '00') ? '0' : digit;
         shouldResetInput = false;
+        lastCashCalc = null;
       } else {
         if (currentInput === '0') {
           currentInput = (digit === '00' || digit === '0') ? '0' : digit;
@@ -977,7 +979,6 @@ function copyShareableShopLink() {
       }
       updateCalcDisplay();
     }
-
     function appendDot() {
       if (shouldResetInput) {
         currentInput = '0.';
@@ -999,14 +1000,14 @@ function copyShareableShopLink() {
       updateCalcDisplay();
     }
 
-    function clearAll() {
+function clearAll() {
       calcTokens = [];
       currentInput = '0';
       shouldResetInput = false;
+      lastCashCalc = null;
       document.getElementById('tx-note').value = '';
       updateCalcDisplay();
     }
-
     function backspace() {
       if (shouldResetInput) return;
       currentInput = currentInput.length <= 1 ? '0' : currentInput.slice(0, -1);
@@ -1039,14 +1040,50 @@ function copyShareableShopLink() {
       return Math.round(result * 100) / 100;
     }
 
-    function calculateResult() {
+function calculateResult() {
       if (calcTokens.length === 0) return parseFloat(currentInput) || 0;
+
       const fullTokens = [...calcTokens, currentInput];
+      const prettyExpr = fullTokens.map(t => {
+        if (t === '*') return '×';
+        if (t === '/') return '÷';
+        if (t === '-') return '−';
+        return t;
+      }).join(' ');
+
       const total = evaluateTokens(fullTokens);
+
+      // กรณีเป็นสมการแบบ "เงินที่รับ - ยอดขาย" เช่น 1000 - 600
+      if (fullTokens.length === 3 && fullTokens[1] === '-') {
+        const received = parseFloat(fullTokens[0]);
+        const sale = parseFloat(fullTokens[2]);
+        if (!isNaN(received) && !isNaN(sale) && sale > 0 && received >= sale) {
+          lastCashCalc = {
+            saleAmount: Math.round(sale * 100) / 100,
+            receivedAmount: Math.round(received * 100) / 100,
+            changeAmount: Math.round(total * 100) / 100,
+            formulaText: prettyExpr
+          };
+        } else {
+          lastCashCalc = null;
+        }
+      } else {
+        lastCashCalc = null;
+      }
+
       calcTokens = [];
       currentInput = String(total);
       shouldResetInput = true;
       updateCalcDisplay();
+
+      // คงสมการไว้ด้านบนไม่ให้หายไป และบอกยอดจริง/รับเงิน/ทอนให้เห็นชัด
+      const exprEl = document.getElementById('calc-expression');
+      if (lastCashCalc) {
+        exprEl.textContent = `${lastCashCalc.formulaText}  (ยอดขาย ${lastCashCalc.saleAmount} | รับ ${lastCashCalc.receivedAmount} | ทอน ${lastCashCalc.changeAmount})`;
+      } else {
+        exprEl.textContent = prettyExpr;
+      }
+
       return total;
     }
 
@@ -1380,24 +1417,47 @@ function getChannelBadge(label) {
       return '฿ ' + Number(num || 0).toLocaleString('th-TH', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
     }
 
-    function openCashModal() {
-      const total = calculateResult();
-      if (total <= 0) {
+async function openCashModal() {
+      let saleAmount = 0;
+      let noteDetail = '';
+
+      if (lastCashCalc) {
+        // กรณีทำ 1000 - 600 = 400 แล้วกดปุ่ม "เงินสด"
+        saleAmount = lastCashCalc.saleAmount;
+        noteDetail = `รับ ฿${lastCashCalc.receivedAmount.toLocaleString('th-TH', { minimumFractionDigits: 2 })} ทอน ฿${lastCashCalc.changeAmount.toLocaleString('th-TH', { minimumFractionDigits: 2 })}`;
+      } else {
+        // กรณีพิมพ์ยอดปกติ เช่น 250 แล้วกดปุ่ม "เงินสด" ทันที
+        saleAmount = calculateResult();
+      }
+
+      if (saleAmount <= 0) {
         showToast('กรุณากดจำนวนเงินมากกว่า 0 บาท');
         return;
       }
-      cashPayAmount = total;
-      document.getElementById('cash-total-display').textContent = formatBaht(total);
 
-      const inputEl = document.getElementById('cash-received-input');
-      inputEl.value = '';
-      renderCashQuickButtons(total);
-      updateCashChange();
+      const userNote = document.getElementById('tx-note').value.trim();
+      const parts = [];
+      if (userNote) parts.push(userNote);
+      if (noteDetail) parts.push(noteDetail);
+      const finalNote = parts.join(' • ');
 
-      document.getElementById('cash-modal').classList.remove('hidden');
-      setTimeout(() => inputEl.focus(), 50);
+      showToast('กำลังบันทึกยอดเงินสด ฿' + saleAmount.toFixed(2) + '...');
+
+      try {
+        const res = await callBackend('recordTransaction', {
+          amount: saleAmount,
+          method: 'เงินสด',
+          note: finalNote
+        });
+        appState.recentTransactions = res.recent;
+        appState.todaySummary = res.summary;
+        renderAllUI();
+        clearAll();
+        showToast('บันทึกเงินสด ฿' + saleAmount.toFixed(2) + ' เรียบร้อย' + (noteDetail ? ' (' + noteDetail + ')' : ''));
+      } catch (err) {
+        showToast(err.message);
+      }
     }
-
     function closeCashModal() {
       document.getElementById('cash-modal').classList.add('hidden');
     }

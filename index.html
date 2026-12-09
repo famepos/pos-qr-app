@@ -47,259 +47,313 @@
 </head>
 <body class="h-[100dvh] overflow-hidden flex items-center justify-center sm:p-3">
 
-  <div class="w-full max-w-md h-full sm:h-[calc(100dvh-24px)] sm:max-h-[820px] bg-[#FFFDF9] sm:rounded-[32px] shadow-[0_12px_40px_rgba(74,59,50,0.09)] border border-[#EFE5D8] flex flex-col overflow-hidden">
+  <div class="w-full max-w-md h-full sm:h-[calc(100dvh-24px)] sm:max-h-[820px] bg-[#FFFDF9] sm:rounded-[32px] shadow-[0_12px_40px_rgba(74,59,50,0.09)] border border-[#EFE5D8] flex flex-col overflow-hidden relative">
 
-    <!-- Header (ล็อกอยู่กับที่ด้านบน) -->
-    <header class="bg-[#FFFDF9] px-5 pt-3.5 pb-2 flex items-center justify-between shrink-0">
-      <div class="flex items-center gap-2.5 min-w-0">
-        <img src="https://i.postimg.cc/G4x6VKhz/fc858998-26db-42f2-a033-fe74389573bc.png"
-          alt="โลโก้แอป"
-          class="w-11 h-11 rounded-2xl object-cover border border-[#E6DAC9] bg-white shadow-xs shrink-0">
-        <div class="min-w-0">
-          <h1 id="header-shop-name" class="font-bold text-base text-[#4A3B32] leading-tight truncate">กำลังตรวจสอบ...</h1>
-          <div class="flex items-center gap-1.5 mt-0.5">
-            <span id="header-conn-dot" class="w-2 h-2 rounded-full bg-[#D97706]"></span>
-            <p id="header-conn-text" class="text-[11px] text-[#9C8675] truncate">รอเชื่อมต่อฐานข้อมูล</p>
+    <!-- ==================== หน้าต่างเริ่มต้นสำหรับลูกค้า (ผูกกับ Google Sheet ของลูกค้าเอง) ==================== -->
+    <div id="setup-screen" class="hidden flex-1 flex flex-col justify-between p-5 overflow-y-auto cafe-scroll">
+      <div class="my-auto space-y-3.5">
+        <div class="text-center space-y-1.5">
+          <img src="https://i.postimg.cc/G4x6VKhz/fc858998-26db-42f2-a033-fe74389573bc.png"
+            alt="โลโก้แอป"
+            class="w-16 h-16 rounded-[22px] object-cover border border-[#E6DAC9] bg-white shadow-sm mx-auto">
+          <h1 class="font-bold text-base text-[#4A3B32]">เชื่อมต่อฐานข้อมูล Google Sheet ของร้านคุณ</h1>
+          <p class="text-[11px] text-[#8C7362] leading-relaxed">
+            ข้อมูลยอดขายและรูป QR ทั้งหมดจะเก็บอยู่ในไฟล์ Google Sheet ของคุณเอง 100%
+          </p>
+        </div>
+
+        <div class="bg-[#F8F3EB] border border-[#E8DEC8] rounded-3xl p-4 space-y-3">
+          <!-- คำแนะนำสั้น 3 ขั้น -->
+          <div class="bg-white/90 border border-[#E6DAC9] rounded-2xl p-2.5 text-[11px] text-[#6E5649] space-y-1 leading-relaxed">
+            <div class="flex items-center justify-between">
+              <span class="font-bold text-[#4A3B32]">วิธีเตรียมไฟล์ (ทำครั้งเดียว):</span>
+              <a href="https://sheets.new" target="_blank" rel="noopener"
+                class="px-2.5 py-0.5 rounded-full bg-[#E8F3EC] border border-[#CBE2D4] text-[#3C6E4E] font-semibold hover:bg-[#DCEEE3] transition">
+                + สร้างชีตใหม่
+              </a>
+            </div>
+            <p>1. กด <strong>+ สร้างชีตใหม่</strong> เพื่อเปิด Google Sheet ใน Drive ของคุณ</p>
+            <p>2. กดปุ่ม <strong>แชร์ (Share)</strong> มุมขวาบน เลือก <strong>ทุกคนที่มีลิงก์</strong> และตั้งสิทธิ์เป็น <strong>เอดิเตอร์ (Editor)</strong></p>
+            <p>3. คัดลอกลิงก์ตารางมาวางในช่องด้านล่างนี้</p>
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-[#4A3B32] mb-1">ลิงก์ Google Sheet ของร้านคุณ *</label>
+            <input type="url" id="init-sheet-url" placeholder="วางลิงก์ https://docs.google.com/spreadsheets/d/..."
+              class="w-full text-xs px-3.5 py-2.5 bg-white border border-[#E4D8C7] rounded-2xl text-[#4A3B32] placeholder-[#B8A596] focus:outline-none focus:border-[#7FA98E]">
+          </div>
+
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label class="block text-[11px] font-semibold text-[#4A3B32] mb-1">ชื่อร้านค้า</label>
+              <input type="text" id="init-shop-name" placeholder="เช่น คาเฟ่ของฉัน"
+                class="w-full text-xs px-3 py-2 bg-white border border-[#E4D8C7] rounded-2xl text-[#4A3B32] placeholder-[#B8A596] focus:outline-none focus:border-[#7FA98E]">
+            </div>
+            <div>
+              <label class="block text-[11px] font-semibold text-[#4A3B32] mb-1">เบอร์พร้อมเพย์</label>
+              <input type="tel" id="init-pp-id" placeholder="0812345678"
+                class="w-full text-xs px-3 py-2 bg-white border border-[#E4D8C7] rounded-2xl text-[#4A3B32] placeholder-[#B8A596] focus:outline-none focus:border-[#7FA98E]">
+            </div>
+          </div>
+
+          <button type="button" onclick="connectCustomerSheetNow()" id="btn-connect-sheet"
+            class="w-full py-3 rounded-2xl bg-[#5E9371] hover:bg-[#518263] text-white font-bold text-sm shadow-xs transition">
+            เชื่อมต่อชีตร้าน & เริ่มใช้งาน
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== หน้าแอปหลัก ==================== -->
+    <div id="main-app-shell" class="hidden flex-1 flex flex-col overflow-hidden">
+      <!-- Header -->
+      <header class="bg-[#FFFDF9] px-5 pt-3.5 pb-2 flex items-center justify-between shrink-0">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <img src="https://i.postimg.cc/G4x6VKhz/fc858998-26db-42f2-a033-fe74389573bc.png"
+            alt="โลโก้แอป"
+            class="w-11 h-11 rounded-2xl object-cover border border-[#E6DAC9] bg-white shadow-xs shrink-0">
+          <div class="min-w-0">
+            <h1 id="header-shop-name" class="font-bold text-base text-[#4A3B32] leading-tight truncate">กำลังโหลด...</h1>
+            <div class="flex items-center gap-1.5 mt-0.5">
+              <span id="header-conn-dot" class="w-2 h-2 rounded-full bg-[#5E9371]"></span>
+              <p id="header-conn-text" class="text-[11px] text-[#9C8675] truncate">เก็บข้อมูลในชีตของคุณ</p>
+            </div>
           </div>
         </div>
-      </div>
-      <div class="bg-[#EDF6F0] border border-[#D7EADF] px-3 py-1.5 rounded-2xl text-right shrink-0 ml-2">
-        <span class="text-[10px] text-[#5C876B] block leading-none mb-0.5">ยอดวันนี้</span>
-        <span id="header-today-total" class="text-sm font-bold text-[#3C6E4E]">฿ 0.00</span>
-      </div>
-    </header>
-
-    <!-- Navigation Tabs (ล็อกอยู่กับที่ด้านบน) -->
-    <nav class="grid grid-cols-3 bg-[#F5EFE6] p-1 mx-4 my-1.5 rounded-2xl border border-[#EAE0D2] shrink-0">
-      <button onclick="switchTab('calc')" id="tab-calc" class="tab-btn py-2 text-xs font-semibold rounded-xl bg-white text-[#4A3B32] shadow-xs transition">
-        เครื่องคิดเลข
-      </button>
-      <button onclick="switchTab('qr')" id="tab-qr" class="tab-btn py-2 text-xs font-medium rounded-xl text-[#8C7362] transition">
-        คลังรูป QR
-      </button>
-      <button onclick="switchTab('history')" id="tab-history" class="tab-btn py-2 text-xs font-medium rounded-xl text-[#8C7362] transition">
-        ยอดขาย & ตั้งค่า
-      </button>
-    </nav>
-
-    <!-- ==================== TAB 1: เครื่องคิดเลข ==================== -->
-    <main id="view-calc" class="flex-1 flex flex-col justify-between px-4 pb-3 pt-1.5 gap-2.5 overflow-hidden">
-      <div class="bg-gradient-to-br from-[#F8F3EB] to-[#F1EAE0] border border-[#E6DAC9] rounded-[26px] p-4 text-right flex flex-col justify-end min-h-[112px] shadow-inner shrink-0">
-        <div id="calc-expression" class="text-[#9E8776] text-sm h-5 overflow-x-auto no-scrollbar whitespace-nowrap"></div>
-        <div class="flex items-baseline justify-between mt-1">
-          <span class="text-[#A89281] text-xl font-semibold">฿</span>
-          <div id="calc-display" class="text-[#4A3B32] text-4xl font-bold tracking-tight overflow-x-auto no-scrollbar">0</div>
+        <div class="bg-[#EDF6F0] border border-[#D7EADF] px-3 py-1.5 rounded-2xl text-right shrink-0 ml-2">
+          <span class="text-[10px] text-[#5C876B] block leading-none mb-0.5">ยอดวันนี้</span>
+          <span id="header-today-total" class="text-sm font-bold text-[#3C6E4E]">฿ 0.00</span>
         </div>
-      </div>
+      </header>
 
-      <div class="shrink-0">
-        <input type="text" id="tx-note" placeholder="บันทึกช่วยจำ (เช่น โต๊ะ 2, มัทฉะลาเต้)..."
-          class="w-full text-sm px-3.5 py-2.5 bg-white border border-[#E6DAC9] rounded-2xl text-[#4A3B32] placeholder-[#B8A596] focus:outline-none focus:border-[#7FA98E] focus:ring-2 focus:ring-[#7FA98E]/20 transition">
-      </div>
-
-      <div class="grid grid-cols-4 gap-2 flex-1">
-        <button onclick="clearAll()" class="calc-btn bg-[#FCE4E6] border border-[#F5CBD0] border-b-[3px] text-[#C64B59] font-bold text-lg rounded-2xl flex items-center justify-center">C</button>
-        <button onclick="backspace()" class="calc-btn bg-[#F2EBE1] border border-[#E2D6C5] border-b-[3px] text-[#7A6557] font-bold text-lg rounded-2xl flex items-center justify-center">⌫</button>
-        <button onclick="appendOperator('/')" class="calc-btn bg-[#F8E9D6] border border-[#E8D2B7] border-b-[3px] text-[#8F5930] font-bold text-xl rounded-2xl flex items-center justify-center">÷</button>
-        <button onclick="appendOperator('*')" class="calc-btn bg-[#F8E9D6] border border-[#E8D2B7] border-b-[3px] text-[#8F5930] font-bold text-xl rounded-2xl flex items-center justify-center">×</button>
-
-        <button onclick="appendNumber('7')" class="calc-btn bg-white border border-[#EAE0D2] border-b-[3px] text-[#4A3B32] font-semibold text-xl rounded-2xl flex items-center justify-center">7</button>
-        <button onclick="appendNumber('8')" class="calc-btn bg-white border border-[#EAE0D2] border-b-[3px] text-[#4A3B32] font-semibold text-xl rounded-2xl flex items-center justify-center">8</button>
-        <button onclick="appendNumber('9')" class="calc-btn bg-white border border-[#EAE0D2] border-b-[3px] text-[#4A3B32] font-semibold text-xl rounded-2xl flex items-center justify-center">9</button>
-        <button onclick="appendOperator('-')" class="calc-btn bg-[#F8E9D6] border border-[#E8D2B7] border-b-[3px] text-[#8F5930] font-bold text-xl rounded-2xl flex items-center justify-center">−</button>
-
-        <button onclick="appendNumber('4')" class="calc-btn bg-white border border-[#EAE0D2] border-b-[3px] text-[#4A3B32] font-semibold text-xl rounded-2xl flex items-center justify-center">4</button>
-        <button onclick="appendNumber('5')" class="calc-btn bg-white border border-[#EAE0D2] border-b-[3px] text-[#4A3B32] font-semibold text-xl rounded-2xl flex items-center justify-center">5</button>
-        <button onclick="appendNumber('6')" class="calc-btn bg-white border border-[#EAE0D2] border-b-[3px] text-[#4A3B32] font-semibold text-xl rounded-2xl flex items-center justify-center">6</button>
-        <button onclick="appendOperator('+')" class="calc-btn bg-[#F8E9D6] border border-[#E8D2B7] border-b-[3px] text-[#8F5930] font-bold text-xl rounded-2xl flex items-center justify-center">+</button>
-
-        <button onclick="appendNumber('1')" class="calc-btn bg-white border border-[#EAE0D2] border-b-[3px] text-[#4A3B32] font-semibold text-xl rounded-2xl flex items-center justify-center">1</button>
-        <button onclick="appendNumber('2')" class="calc-btn bg-white border border-[#EAE0D2] border-b-[3px] text-[#4A3B32] font-semibold text-xl rounded-2xl flex items-center justify-center">2</button>
-        <button onclick="appendNumber('3')" class="calc-btn bg-white border border-[#EAE0D2] border-b-[3px] text-[#4A3B32] font-semibold text-xl rounded-2xl flex items-center justify-center">3</button>
-        <button onclick="calculateResult()" class="calc-btn bg-[#6E5649] border border-[#564237] border-b-[3px] text-white font-bold text-xl rounded-2xl flex items-center justify-center">=</button>
-
-        <button onclick="appendNumber('0')" class="calc-btn bg-white border border-[#EAE0D2] border-b-[3px] text-[#4A3B32] font-semibold text-xl rounded-2xl flex items-center justify-center">0</button>
-        <button onclick="appendNumber('00')" class="calc-btn bg-white border border-[#EAE0D2] border-b-[3px] text-[#4A3B32] font-semibold text-lg rounded-2xl flex items-center justify-center">00</button>
-        <button onclick="appendDot()" class="calc-btn bg-white border border-[#EAE0D2] border-b-[3px] text-[#4A3B32] font-bold text-xl rounded-2xl flex items-center justify-center">.</button>
-        <button onclick="openPaymentModal()" class="calc-btn bg-[#5E9371] hover:bg-[#518263] border border-[#497659] border-b-[3px] text-white font-bold text-sm rounded-2xl px-1 leading-tight flex flex-col items-center justify-center shadow-sm">
-          <span>รับเงิน</span>
-          <span class="text-[11px] font-medium opacity-95">สแกน QR</span>
+      <!-- Navigation Tabs -->
+      <nav class="grid grid-cols-3 bg-[#F5EFE6] p-1 mx-4 my-1.5 rounded-2xl border border-[#EAE0D2] shrink-0">
+        <button onclick="switchTab('calc')" id="tab-calc" class="tab-btn py-2 text-xs font-semibold rounded-xl bg-white text-[#4A3B32] shadow-xs transition">
+          เครื่องคิดเลข
         </button>
-      </div>
-    </main>
+        <button onclick="switchTab('qr')" id="tab-qr" class="tab-btn py-2 text-xs font-medium rounded-xl text-[#8C7362] transition">
+          คลังรูป QR
+        </button>
+        <button onclick="switchTab('history')" id="tab-history" class="tab-btn py-2 text-xs font-medium rounded-xl text-[#8C7362] transition">
+          ยอดขาย & ตั้งค่า
+        </button>
+      </nav>
 
-    <!-- ==================== TAB 2: คลังรูป QR สำเร็จรูป ==================== -->
-    <section id="view-qr" class="hidden flex-1 flex flex-col overflow-hidden px-4 pt-2 pb-3 gap-2.5">
-      <div class="relative z-20 bg-[#F8F3EB] border border-[#E8DEC8] rounded-3xl p-3.5 space-y-2.5 shrink-0">
-        <h2 class="font-bold text-[#4A3B32] text-sm flex items-center gap-1.5">
-          <span class="w-2 h-2 rounded-full bg-[#5E9371]"></span>
-          เพิ่มป้าย QR ร้านค้า (ฝังยอดเงินอัตโนมัติ)
-        </h2>
-
-        <!-- Custom Dropdown: เลือกแอป / ธนาคาร -->
-        <div class="relative custom-dd-wrapper">
-          <label class="block text-[11px] font-medium text-[#7A6557] mb-0.5">เลือกแอป / ธนาคาร</label>
-          <input type="hidden" id="preset-bank-select" value="K SHOP (กสิกรไทย)">
-          <button type="button" id="dd-bank-btn" onclick="toggleCustomDropdown('bank')"
-            class="w-full text-sm px-3.5 py-2 bg-white border border-[#E4D8C7] rounded-2xl text-[#4A3B32] flex items-center justify-between focus:outline-none focus:border-[#7FA98E] transition">
-            <span id="dd-bank-label" class="truncate">K SHOP (กสิกรไทย)</span>
-            <svg id="dd-bank-arrow" class="w-4 h-4 text-[#8C7362] transition-transform duration-200 shrink-0 ml-2" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/>
-            </svg>
-          </button>
-          <div id="dd-bank-menu" class="hidden absolute left-0 right-0 mt-1.5 bg-[#FFFDF9] border border-[#DFD2C0] rounded-2xl shadow-[0_10px_28px_rgba(74,59,50,0.14)] py-1.5 z-30 overflow-hidden">
-            <button type="button" data-val="K SHOP (กสิกรไทย)" onclick="selectCustomOption('bank', 'K SHOP (กสิกรไทย)', 'K SHOP (กสิกรไทย)')" class="dd-bank-opt w-full text-left px-3.5 py-2 text-sm flex items-center justify-between bg-[#E6F3EB] text-[#2F593E] font-semibold transition">
-              <span>K SHOP (กสิกรไทย)</span><span class="dd-check text-[#3C6E4E] text-xs font-bold">✓</span>
-            </button>
-            <button type="button" data-val="แม่มณี (SCB)" onclick="selectCustomOption('bank', 'แม่มณี (SCB)', 'แม่มณี (SCB)')" class="dd-bank-opt w-full text-left px-3.5 py-2 text-sm flex items-center justify-between text-[#4A3B32] hover:bg-[#F5EFE6] transition">
-              <span>แม่มณี (SCB)</span><span class="dd-check hidden text-[#3C6E4E] text-xs font-bold">✓</span>
-            </button>
-            <button type="button" data-val="ออมสินมหาเฮง (MyMo)" onclick="selectCustomOption('bank', 'ออมสินมหาเฮง (MyMo)', 'ออมสินมหาเฮง (MyMo)')" class="dd-bank-opt w-full text-left px-3.5 py-2 text-sm flex items-center justify-between text-[#4A3B32] hover:bg-[#F5EFE6] transition">
-              <span>ออมสินมหาเฮง (MyMo)</span><span class="dd-check hidden text-[#3C6E4E] text-xs font-bold">✓</span>
-            </button>
-            <button type="button" data-val="ถุงเงิน (กรุงไทย)" onclick="selectCustomOption('bank', 'ถุงเงิน (กรุงไทย)', 'ถุงเงิน (กรุงไทย)')" class="dd-bank-opt w-full text-left px-3.5 py-2 text-sm flex items-center justify-between text-[#4A3B32] hover:bg-[#F5EFE6] transition">
-              <span>ถุงเงิน (กรุงไทย)</span><span class="dd-check hidden text-[#3C6E4E] text-xs font-bold">✓</span>
-            </button>
-            <button type="button" data-val="TrueMoney ร้านค้า" onclick="selectCustomOption('bank', 'TrueMoney ร้านค้า', 'TrueMoney ร้านค้า')" class="dd-bank-opt w-full text-left px-3.5 py-2 text-sm flex items-center justify-between text-[#4A3B32] hover:bg-[#F5EFE6] transition">
-              <span>TrueMoney ร้านค้า</span><span class="dd-check hidden text-[#3C6E4E] text-xs font-bold">✓</span>
-            </button>
-            <button type="button" data-val="CUSTOM" onclick="selectCustomOption('bank', 'CUSTOM', 'อื่นๆ (ระบุชื่อเอง)...')" class="dd-bank-opt w-full text-left px-3.5 py-2 text-sm flex items-center justify-between text-[#4A3B32] hover:bg-[#F5EFE6] transition">
-              <span>อื่นๆ (ระบุชื่อเอง)...</span><span class="dd-check hidden text-[#3C6E4E] text-xs font-bold">✓</span>
-            </button>
+      <!-- ==================== TAB 1: เครื่องคิดเลข ==================== -->
+      <main id="view-calc" class="flex-1 flex flex-col justify-between px-4 pb-3 pt-1.5 gap-2.5 overflow-hidden">
+        <div class="bg-gradient-to-br from-[#F8F3EB] to-[#F1EAE0] border border-[#E6DAC9] rounded-[26px] p-4 text-right flex flex-col justify-end min-h-[112px] shadow-inner shrink-0">
+          <div id="calc-expression" class="text-[#9E8776] text-sm h-5 overflow-x-auto no-scrollbar whitespace-nowrap"></div>
+          <div class="flex items-baseline justify-between mt-1">
+            <span class="text-[#A89281] text-xl font-semibold">฿</span>
+            <div id="calc-display" class="text-[#4A3B32] text-4xl font-bold tracking-tight overflow-x-auto no-scrollbar">0</div>
           </div>
-          <input type="text" id="preset-custom-bank" placeholder="พิมพ์ชื่อธนาคารหรือแอป..." class="hidden mt-2 w-full text-sm px-3.5 py-2 bg-white border border-[#E4D8C7] rounded-2xl text-[#4A3B32] placeholder-[#B8A596] focus:outline-none focus:border-[#7FA98E]">
         </div>
 
-        <div>
-          <label class="block text-[11px] font-medium text-[#7A6557] mb-0.5">ชื่อบัญชีร้านค้า (ไม่บังคับ)</label>
-          <input type="text" id="preset-account-name" placeholder="เช่น ร้านคาเฟ่ของเรา" class="w-full text-sm px-3.5 py-2 bg-white border border-[#E4D8C7] rounded-2xl text-[#4A3B32] placeholder-[#B8A596] focus:outline-none focus:border-[#7FA98E]">
+        <div class="shrink-0">
+          <input type="text" id="tx-note" placeholder="บันทึกช่วยจำ (เช่น โต๊ะ 2, มัทฉะลาเต้)..."
+            class="w-full text-sm px-3.5 py-2.5 bg-white border border-[#E6DAC9] rounded-2xl text-[#4A3B32] placeholder-[#B8A596] focus:outline-none focus:border-[#7FA98E] focus:ring-2 focus:ring-[#7FA98E]/20 transition">
         </div>
 
-        <div>
-          <label class="block text-[11px] font-medium text-[#7A6557] mb-0.5">เลือกรูปภาพ QR Code</label>
-          <input type="file" id="preset-file-input" accept="image/*" onchange="previewAndDecodeQr(event)"
-            class="w-full text-xs text-[#7A6557] file:mr-3 file:py-1.5 file:px-3.5 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-[#6E5649] file:text-white hover:file:bg-[#5B463B] cursor-pointer">
-        </div>
+        <div class="grid grid-cols-4 gap-2 flex-1">
+          <button onclick="clearAll()" class="calc-btn bg-[#FCE4E6] border border-[#F5CBD0] border-b-[3px] text-[#C64B59] font-bold text-lg rounded-2xl flex items-center justify-center">C</button>
+          <button onclick="backspace()" class="calc-btn bg-[#F2EBE1] border border-[#E2D6C5] border-b-[3px] text-[#7A6557] font-bold text-lg rounded-2xl flex items-center justify-center">⌫</button>
+          <button onclick="appendOperator('/')" class="calc-btn bg-[#F8E9D6] border border-[#E8D2B7] border-b-[3px] text-[#8F5930] font-bold text-xl rounded-2xl flex items-center justify-center">÷</button>
+          <button onclick="appendOperator('*')" class="calc-btn bg-[#F8E9D6] border border-[#E8D2B7] border-b-[3px] text-[#8F5930] font-bold text-xl rounded-2xl flex items-center justify-center">×</button>
 
-        <div id="preset-preview-box" class="hidden relative w-full flex flex-col items-center bg-white p-2.5 rounded-2xl border border-[#E6DAC9]">
-          <button type="button" onclick="clearQrPreview()" title="ลบรูปที่เลือก"
-            class="absolute top-2 right-2 px-2 py-1 rounded-xl bg-[#FCE4E6] hover:bg-[#F8D0D4] border border-[#F5CBD0] text-[#C64B59] text-[11px] font-semibold flex items-center gap-1 transition">
-            <span>✕</span>
-            <span>ลบรูป</span>
+          <button onclick="appendNumber('7')" class="calc-btn bg-white border border-[#EAE0D2] border-b-[3px] text-[#4A3B32] font-semibold text-xl rounded-2xl flex items-center justify-center">7</button>
+          <button onclick="appendNumber('8')" class="calc-btn bg-white border border-[#EAE0D2] border-b-[3px] text-[#4A3B32] font-semibold text-xl rounded-2xl flex items-center justify-center">8</button>
+          <button onclick="appendNumber('9')" class="calc-btn bg-white border border-[#EAE0D2] border-b-[3px] text-[#4A3B32] font-semibold text-xl rounded-2xl flex items-center justify-center">9</button>
+          <button onclick="appendOperator('-')" class="calc-btn bg-[#F8E9D6] border border-[#E8D2B7] border-b-[3px] text-[#8F5930] font-bold text-xl rounded-2xl flex items-center justify-center">−</button>
+
+          <button onclick="appendNumber('4')" class="calc-btn bg-white border border-[#EAE0D2] border-b-[3px] text-[#4A3B32] font-semibold text-xl rounded-2xl flex items-center justify-center">4</button>
+          <button onclick="appendNumber('5')" class="calc-btn bg-white border border-[#EAE0D2] border-b-[3px] text-[#4A3B32] font-semibold text-xl rounded-2xl flex items-center justify-center">5</button>
+          <button onclick="appendNumber('6')" class="calc-btn bg-white border border-[#EAE0D2] border-b-[3px] text-[#4A3B32] font-semibold text-xl rounded-2xl flex items-center justify-center">6</button>
+          <button onclick="appendOperator('+')" class="calc-btn bg-[#F8E9D6] border border-[#E8D2B7] border-b-[3px] text-[#8F5930] font-bold text-xl rounded-2xl flex items-center justify-center">+</button>
+
+          <button onclick="appendNumber('1')" class="calc-btn bg-white border border-[#EAE0D2] border-b-[3px] text-[#4A3B32] font-semibold text-xl rounded-2xl flex items-center justify-center">1</button>
+          <button onclick="appendNumber('2')" class="calc-btn bg-white border border-[#EAE0D2] border-b-[3px] text-[#4A3B32] font-semibold text-xl rounded-2xl flex items-center justify-center">2</button>
+          <button onclick="appendNumber('3')" class="calc-btn bg-white border border-[#EAE0D2] border-b-[3px] text-[#4A3B32] font-semibold text-xl rounded-2xl flex items-center justify-center">3</button>
+          <button onclick="calculateResult()" class="calc-btn bg-[#6E5649] border border-[#564237] border-b-[3px] text-white font-bold text-xl rounded-2xl flex items-center justify-center">=</button>
+
+          <button onclick="appendNumber('0')" class="calc-btn bg-white border border-[#EAE0D2] border-b-[3px] text-[#4A3B32] font-semibold text-xl rounded-2xl flex items-center justify-center">0</button>
+          <button onclick="appendNumber('00')" class="calc-btn bg-white border border-[#EAE0D2] border-b-[3px] text-[#4A3B32] font-semibold text-lg rounded-2xl flex items-center justify-center">00</button>
+          <button onclick="appendDot()" class="calc-btn bg-white border border-[#EAE0D2] border-b-[3px] text-[#4A3B32] font-bold text-xl rounded-2xl flex items-center justify-center">.</button>
+          <button onclick="openPaymentModal()" class="calc-btn bg-[#5E9371] hover:bg-[#518263] border border-[#497659] border-b-[3px] text-white font-bold text-sm rounded-2xl px-1 leading-tight flex flex-col items-center justify-center shadow-sm">
+            <span>รับเงิน</span>
+            <span class="text-[11px] font-medium opacity-95">สแกน QR</span>
           </button>
-          <img id="preset-preview-img" class="max-h-28 rounded-xl object-contain" alt="ตัวอย่าง QR">
-          <span id="preset-decode-status" class="text-[11px] font-medium mt-1.5 px-3 py-0.5 rounded-full"></span>
         </div>
+      </main>
 
-        <button onclick="saveNewPreset()" id="btn-save-preset" class="w-full bg-[#5E9371] hover:bg-[#518263] text-white font-semibold text-xs py-2.5 rounded-2xl shadow-xs transition">
-          บันทึกรูป QR ลงคลัง
-        </button>
-      </div>
-
-      <!-- ส่วนล่าง: คลัง QR ที่บันทึกไว้ -->
-      <div class="flex-1 min-h-0 flex flex-col bg-[#FAF6F0] border border-[#EAE0D2] rounded-3xl p-3">
-        <div class="flex items-center justify-between mb-2 px-1 shrink-0">
-          <h3 class="font-bold text-[#4A3B32] text-sm">คลัง QR ที่บันทึกไว้ (<span id="preset-count">0</span>)</h3>
-          <span class="text-[10px] text-[#9C8675]">เลื่อนดูรายการ</span>
-        </div>
-        <div id="preset-list" class="flex-1 overflow-y-auto cafe-scroll grid grid-cols-2 gap-2.5 content-start pr-1"></div>
-      </div>
-    </section>
-
-    <!-- ==================== TAB 3: ยอดขาย & ตั้งค่า ==================== -->
-    <section id="view-history" class="hidden flex-1 flex flex-col overflow-hidden px-4 pt-2 pb-3 gap-2">
-
-      <!-- ส่วนบน 1: เชื่อมต่อฐานข้อมูล Google Sheet ของร้านค้า -->
-      <div class="bg-[#FDF6EC] border border-[#EAD8BE] rounded-3xl p-3 space-y-2 shrink-0">
-        <div class="flex items-center justify-between">
-          <h2 class="font-bold text-[#4A3B32] text-xs flex items-center gap-1.5">
-            <span id="api-status-dot" class="w-2 h-2 rounded-full bg-[#D97706]"></span>
-            เชื่อมต่อฐานข้อมูล (Google Sheet ของร้าน)
+      <!-- ==================== TAB 2: คลังรูป QR สำเร็จรูป ==================== -->
+      <section id="view-qr" class="hidden flex-1 flex flex-col overflow-hidden px-4 pt-2 pb-3 gap-2.5">
+        <div class="relative z-20 bg-[#F8F3EB] border border-[#E8DEC8] rounded-3xl p-3.5 space-y-2.5 shrink-0">
+          <h2 class="font-bold text-[#4A3B32] text-sm flex items-center gap-1.5">
+            <span class="w-2 h-2 rounded-full bg-[#5E9371]"></span>
+            เพิ่มป้าย QR ร้านค้า (ฝังยอดเงินอัตโนมัติ)
           </h2>
-          <a id="btn-copy-template" href="#" target="_blank" rel="noopener"
-            class="hidden text-[10px] font-semibold px-2.5 py-0.5 rounded-full bg-white border border-[#DEC9AC] text-[#8F5930] hover:bg-[#F8EFE2] transition">
-            + คัดลอกไฟล์ Sheet ต้นแบบ
-          </a>
-        </div>
-        <div class="flex gap-1.5">
-          <input type="url" id="set-api-url" placeholder="วางลิงก์ https://script.google.com/macros/s/.../exec"
-            class="flex-1 min-w-0 text-xs px-3 py-2 bg-white border border-[#E4D8C7] rounded-xl text-[#4A3B32] placeholder-[#B8A596] focus:outline-none focus:border-[#7FA98E]">
-          <button type="button" onclick="saveAndConnectApiUrl()" id="btn-connect-api"
-            class="px-3.5 py-2 rounded-xl bg-[#5E9371] hover:bg-[#518263] text-white font-semibold text-xs shrink-0 transition">
-            เชื่อมต่อ
-          </button>
-        </div>
-        <div class="flex items-center justify-between text-[10px] text-[#8C7362] px-0.5">
-          <span>ข้อมูลทั้งหมดเก็บใน Google Drive ของร้านคุณเอง</span>
-          <button type="button" onclick="copyShareableAppLink()" class="text-[#467D5A] font-semibold underline shrink-0 ml-2">
-            คัดลอกลิงก์เปิดด่วน
-          </button>
-        </div>
-      </div>
 
-      <!-- ส่วนบน 2: ตั้งค่าร้านค้า & พร้อมเพย์ -->
-      <div class="relative z-20 bg-[#F8F3EB] border border-[#E8DEC8] rounded-3xl p-3 space-y-1.5 shrink-0">
-        <h2 class="font-bold text-[#4A3B32] text-xs flex items-center gap-1.5">
-          <span class="w-2 h-2 rounded-full bg-[#8F5930]"></span>
-          ตั้งค่าร้านค้า & พร้อมเพย์
-        </h2>
-        <div class="grid grid-cols-12 gap-1.5">
-          <div class="col-span-5">
-            <label class="block text-[10px] text-[#7A6557] mb-0.5">ชื่อร้านค้า</label>
-            <input type="text" id="set-shop-name" class="w-full text-xs px-2.5 py-1.5 bg-white border border-[#E4D8C7] rounded-xl text-[#4A3B32] focus:outline-none focus:border-[#7FA98E]">
-          </div>
-          <!-- Custom Dropdown: ประเภทพร้อมเพย์ -->
-          <div class="col-span-3 relative custom-dd-wrapper">
-            <label class="block text-[10px] text-[#7A6557] mb-0.5">ประเภท</label>
-            <input type="hidden" id="set-pp-type" value="mobile">
-            <button type="button" id="dd-pptype-btn" onclick="toggleCustomDropdown('pptype')"
-              class="w-full text-[11px] px-2 py-1.5 bg-white border border-[#E4D8C7] rounded-xl text-[#4A3B32] flex items-center justify-between focus:outline-none focus:border-[#7FA98E] transition">
-              <span id="dd-pptype-label" class="truncate">มือถือ</span>
-              <svg id="dd-pptype-arrow" class="w-3 h-3 text-[#8C7362] transition-transform duration-200 shrink-0 ml-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+          <div class="relative custom-dd-wrapper">
+            <label class="block text-[11px] font-medium text-[#7A6557] mb-0.5">เลือกแอป / ธนาคาร</label>
+            <input type="hidden" id="preset-bank-select" value="K SHOP (กสิกรไทย)">
+            <button type="button" id="dd-bank-btn" onclick="toggleCustomDropdown('bank')"
+              class="w-full text-sm px-3.5 py-2 bg-white border border-[#E4D8C7] rounded-2xl text-[#4A3B32] flex items-center justify-between focus:outline-none focus:border-[#7FA98E] transition">
+              <span id="dd-bank-label" class="truncate">K SHOP (กสิกรไทย)</span>
+              <svg id="dd-bank-arrow" class="w-4 h-4 text-[#8C7362] transition-transform duration-200 shrink-0 ml-2" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/>
               </svg>
             </button>
-            <div id="dd-pptype-menu" class="hidden absolute left-0 w-32 mt-1 bg-[#FFFDF9] border border-[#DFD2C0] rounded-2xl shadow-[0_10px_28px_rgba(74,59,50,0.14)] py-1 z-30 overflow-hidden">
-              <button type="button" data-val="mobile" onclick="selectCustomOption('pptype', 'mobile', 'มือถือ')" class="dd-pptype-opt w-full text-left px-3 py-1.5 text-xs flex items-center justify-between bg-[#E6F3EB] text-[#2F593E] font-semibold transition">
-                <span>เบอร์มือถือ</span><span class="dd-check text-[#3C6E4E] text-xs font-bold">✓</span>
+            <div id="dd-bank-menu" class="hidden absolute left-0 right-0 mt-1.5 bg-[#FFFDF9] border border-[#DFD2C0] rounded-2xl shadow-[0_10px_28px_rgba(74,59,50,0.14)] py-1.5 z-30 overflow-hidden">
+              <button type="button" data-val="K SHOP (กสิกรไทย)" onclick="selectCustomOption('bank', 'K SHOP (กสิกรไทย)', 'K SHOP (กสิกรไทย)')" class="dd-bank-opt w-full text-left px-3.5 py-2 text-sm flex items-center justify-between bg-[#E6F3EB] text-[#2F593E] font-semibold transition">
+                <span>K SHOP (กสิกรไทย)</span><span class="dd-check text-[#3C6E4E] text-xs font-bold">✓</span>
               </button>
-              <button type="button" data-val="nid" onclick="selectCustomOption('pptype', 'nid', 'บัตร ปชช.')" class="dd-pptype-opt w-full text-left px-3 py-1.5 text-xs flex items-center justify-between text-[#4A3B32] hover:bg-[#F5EFE6] transition">
-                <span>บัตร ปชช.</span><span class="dd-check hidden text-[#3C6E4E] text-xs font-bold">✓</span>
+              <button type="button" data-val="แม่มณี (SCB)" onclick="selectCustomOption('bank', 'แม่มณี (SCB)', 'แม่มณี (SCB)')" class="dd-bank-opt w-full text-left px-3.5 py-2 text-sm flex items-center justify-between text-[#4A3B32] hover:bg-[#F5EFE6] transition">
+                <span>แม่มณี (SCB)</span><span class="dd-check hidden text-[#3C6E4E] text-xs font-bold">✓</span>
               </button>
-              <button type="button" data-val="ewallet" onclick="selectCustomOption('pptype', 'ewallet', 'e-Wallet')" class="dd-pptype-opt w-full text-left px-3 py-1.5 text-xs flex items-center justify-between text-[#4A3B32] hover:bg-[#F5EFE6] transition">
-                <span>e-Wallet</span><span class="dd-check hidden text-[#3C6E4E] text-xs font-bold">✓</span>
+              <button type="button" data-val="ออมสินมหาเฮง (MyMo)" onclick="selectCustomOption('bank', 'ออมสินมหาเฮง (MyMo)', 'ออมสินมหาเฮง (MyMo)')" class="dd-bank-opt w-full text-left px-3.5 py-2 text-sm flex items-center justify-between text-[#4A3B32] hover:bg-[#F5EFE6] transition">
+                <span>ออมสินมหาเฮง (MyMo)</span><span class="dd-check hidden text-[#3C6E4E] text-xs font-bold">✓</span>
+              </button>
+              <button type="button" data-val="ถุงเงิน (กรุงไทย)" onclick="selectCustomOption('bank', 'ถุงเงิน (กรุงไทย)', 'ถุงเงิน (กรุงไทย)')" class="dd-bank-opt w-full text-left px-3.5 py-2 text-sm flex items-center justify-between text-[#4A3B32] hover:bg-[#F5EFE6] transition">
+                <span>ถุงเงิน (กรุงไทย)</span><span class="dd-check hidden text-[#3C6E4E] text-xs font-bold">✓</span>
+              </button>
+              <button type="button" data-val="TrueMoney ร้านค้า" onclick="selectCustomOption('bank', 'TrueMoney ร้านค้า', 'TrueMoney ร้านค้า')" class="dd-bank-opt w-full text-left px-3.5 py-2 text-sm flex items-center justify-between text-[#4A3B32] hover:bg-[#F5EFE6] transition">
+                <span>TrueMoney ร้านค้า</span><span class="dd-check hidden text-[#3C6E4E] text-xs font-bold">✓</span>
+              </button>
+              <button type="button" data-val="CUSTOM" onclick="selectCustomOption('bank', 'CUSTOM', 'อื่นๆ (ระบุชื่อเอง)...')" class="dd-bank-opt w-full text-left px-3.5 py-2 text-sm flex items-center justify-between text-[#4A3B32] hover:bg-[#F5EFE6] transition">
+                <span>อื่นๆ (ระบุชื่อเอง)...</span><span class="dd-check hidden text-[#3C6E4E] text-xs font-bold">✓</span>
+              </button>
+            </div>
+            <input type="text" id="preset-custom-bank" placeholder="พิมพ์ชื่อธนาคารหรือแอป..." class="hidden mt-2 w-full text-sm px-3.5 py-2 bg-white border border-[#E4D8C7] rounded-2xl text-[#4A3B32] placeholder-[#B8A596] focus:outline-none focus:border-[#7FA98E]">
+          </div>
+
+          <div>
+            <label class="block text-[11px] font-medium text-[#7A6557] mb-0.5">ชื่อบัญชีร้านค้า (ไม่บังคับ)</label>
+            <input type="text" id="preset-account-name" placeholder="เช่น ร้านคาเฟ่ของเรา" class="w-full text-sm px-3.5 py-2 bg-white border border-[#E4D8C7] rounded-2xl text-[#4A3B32] placeholder-[#B8A596] focus:outline-none focus:border-[#7FA98E]">
+          </div>
+
+          <div>
+            <label class="block text-[11px] font-medium text-[#7A6557] mb-0.5">เลือกรูปภาพ QR Code</label>
+            <input type="file" id="preset-file-input" accept="image/*" onchange="previewAndDecodeQr(event)"
+              class="w-full text-xs text-[#7A6557] file:mr-3 file:py-1.5 file:px-3.5 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-[#6E5649] file:text-white hover:file:bg-[#5B463B] cursor-pointer">
+          </div>
+
+          <div id="preset-preview-box" class="hidden relative w-full flex flex-col items-center bg-white p-2.5 rounded-2xl border border-[#E6DAC9]">
+            <button type="button" onclick="clearQrPreview()" title="ลบรูปที่เลือก"
+              class="absolute top-2 right-2 px-2 py-1 rounded-xl bg-[#FCE4E6] hover:bg-[#F8D0D4] border border-[#F5CBD0] text-[#C64B59] text-[11px] font-semibold flex items-center gap-1 transition">
+              <span>✕</span>
+              <span>ลบรูป</span>
+            </button>
+            <img id="preset-preview-img" class="max-h-28 rounded-xl object-contain" alt="ตัวอย่าง QR">
+            <span id="preset-decode-status" class="text-[11px] font-medium mt-1.5 px-3 py-0.5 rounded-full"></span>
+          </div>
+
+          <button onclick="saveNewPreset()" id="btn-save-preset" class="w-full bg-[#5E9371] hover:bg-[#518263] text-white font-semibold text-xs py-2.5 rounded-2xl shadow-xs transition">
+            บันทึกรูป QR ลงคลัง
+          </button>
+        </div>
+
+        <div class="flex-1 min-h-0 flex flex-col bg-[#FAF6F0] border border-[#EAE0D2] rounded-3xl p-3">
+          <div class="flex items-center justify-between mb-2 px-1 shrink-0">
+            <h3 class="font-bold text-[#4A3B32] text-sm">คลัง QR ที่บันทึกไว้ (<span id="preset-count">0</span>)</h3>
+            <span class="text-[10px] text-[#9C8675]">เลื่อนดูรายการ</span>
+          </div>
+          <div id="preset-list" class="flex-1 overflow-y-auto cafe-scroll grid grid-cols-2 gap-2.5 content-start pr-1"></div>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 3: ยอดขาย & ตั้งค่า ==================== -->
+      <section id="view-history" class="hidden flex-1 flex flex-col overflow-hidden px-4 pt-2 pb-3 gap-2">
+
+        <!-- แถบจัดการชีตฐานข้อมูลของร้าน -->
+        <div class="bg-[#FDF6EC] border border-[#EAD8BE] rounded-3xl p-3 shrink-0">
+          <div class="flex items-center justify-between gap-1.5">
+            <div class="min-w-0">
+              <div class="flex items-center gap-1.5">
+                <span class="w-2 h-2 rounded-full bg-[#5E9371]"></span>
+                <span class="font-bold text-xs text-[#4A3B32]">Google Sheet ของร้านคุณ</span>
+              </div>
+              <p class="text-[10px] text-[#8C7362] mt-0.5 truncate">เก็บข้อมูลทั้งหมดใน Drive ของคุณเอง</p>
+            </div>
+            <div class="flex items-center gap-1 shrink-0">
+              <a id="btn-open-shop-sheet" href="#" target="_blank" rel="noopener"
+                class="hidden px-2.5 py-1.5 rounded-xl bg-white border border-[#DEC9AC] text-[#8F5930] font-semibold text-[11px] hover:bg-[#F8EFE2] transition">
+                เปิดชีต
+              </a>
+              <button type="button" onclick="copyShareableShopLink()"
+                class="px-2.5 py-1.5 rounded-xl bg-[#5E9371] text-white font-semibold text-[11px] hover:bg-[#518263] transition">
+                คัดลอกลิงก์ร้าน
+              </button>
+              <button type="button" onclick="switchCustomerSheet()" title="เปลี่ยนไฟล์ Google Sheet"
+                class="px-2 py-1.5 rounded-xl bg-[#F2EBE1] border border-[#E2D6C5] text-[#7A6557] font-medium text-[10px] hover:bg-[#E8DEC8] transition">
+                เปลี่ยนชีต
               </button>
             </div>
           </div>
-          <div class="col-span-4">
-            <label class="block text-[10px] text-[#7A6557] mb-0.5">เลขพร้อมเพย์</label>
-            <input type="tel" id="set-pp-id" placeholder="0812345678" class="w-full text-xs px-2.5 py-1.5 bg-white border border-[#E4D8C7] rounded-xl text-[#4A3B32] placeholder-[#B8A596] focus:outline-none focus:border-[#7FA98E]">
+        </div>
+
+        <!-- ตั้งค่าร้านค้า & พร้อมเพย์ -->
+        <div class="relative z-20 bg-[#F8F3EB] border border-[#E8DEC8] rounded-3xl p-3 space-y-2 shrink-0">
+          <h2 class="font-bold text-[#4A3B32] text-xs flex items-center gap-1.5">
+            <span class="w-2 h-2 rounded-full bg-[#8F5930]"></span>
+            ตั้งค่าร้านค้า & พร้อมเพย์
+          </h2>
+          <div class="grid grid-cols-12 gap-1.5">
+            <div class="col-span-5">
+              <label class="block text-[10px] text-[#7A6557] mb-0.5">ชื่อร้านค้า</label>
+              <input type="text" id="set-shop-name" class="w-full text-xs px-2.5 py-1.5 bg-white border border-[#E4D8C7] rounded-xl text-[#4A3B32] focus:outline-none focus:border-[#7FA98E]">
+            </div>
+            <div class="col-span-3 relative custom-dd-wrapper">
+              <label class="block text-[10px] text-[#7A6557] mb-0.5">ประเภท</label>
+              <input type="hidden" id="set-pp-type" value="mobile">
+              <button type="button" id="dd-pptype-btn" onclick="toggleCustomDropdown('pptype')"
+                class="w-full text-[11px] px-2 py-1.5 bg-white border border-[#E4D8C7] rounded-xl text-[#4A3B32] flex items-center justify-between focus:outline-none focus:border-[#7FA98E] transition">
+                <span id="dd-pptype-label" class="truncate">มือถือ</span>
+                <svg id="dd-pptype-arrow" class="w-3 h-3 text-[#8C7362] transition-transform duration-200 shrink-0 ml-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/>
+                </svg>
+              </button>
+              <div id="dd-pptype-menu" class="hidden absolute left-0 w-32 mt-1 bg-[#FFFDF9] border border-[#DFD2C0] rounded-2xl shadow-[0_10px_28px_rgba(74,59,50,0.14)] py-1 z-30 overflow-hidden">
+                <button type="button" data-val="mobile" onclick="selectCustomOption('pptype', 'mobile', 'มือถือ')" class="dd-pptype-opt w-full text-left px-3 py-1.5 text-xs flex items-center justify-between bg-[#E6F3EB] text-[#2F593E] font-semibold transition">
+                  <span>เบอร์มือถือ</span><span class="dd-check text-[#3C6E4E] text-xs font-bold">✓</span>
+                </button>
+                <button type="button" data-val="nid" onclick="selectCustomOption('pptype', 'nid', 'บัตร ปชช.')" class="dd-pptype-opt w-full text-left px-3 py-1.5 text-xs flex items-center justify-between text-[#4A3B32] hover:bg-[#F5EFE6] transition">
+                  <span>บัตร ปชช.</span><span class="dd-check hidden text-[#3C6E4E] text-xs font-bold">✓</span>
+                </button>
+                <button type="button" data-val="ewallet" onclick="selectCustomOption('pptype', 'ewallet', 'e-Wallet')" class="dd-pptype-opt w-full text-left px-3 py-1.5 text-xs flex items-center justify-between text-[#4A3B32] hover:bg-[#F5EFE6] transition">
+                  <span>e-Wallet</span><span class="dd-check hidden text-[#3C6E4E] text-xs font-bold">✓</span>
+                </button>
+              </div>
+            </div>
+            <div class="col-span-4">
+              <label class="block text-[10px] text-[#7A6557] mb-0.5">เลขพร้อมเพย์</label>
+              <input type="tel" id="set-pp-id" placeholder="0812345678" class="w-full text-xs px-2.5 py-1.5 bg-white border border-[#E4D8C7] rounded-xl text-[#4A3B32] placeholder-[#B8A596] focus:outline-none focus:border-[#7FA98E]">
+            </div>
           </div>
+          <button onclick="saveShopSettings()" id="btn-save-settings" class="w-full bg-[#6E5649] hover:bg-[#5B463B] text-white font-semibold text-xs py-2 rounded-xl transition">
+            บันทึกการตั้งค่าร้านค้า
+          </button>
         </div>
-        <button onclick="saveShopSettings()" id="btn-save-settings" class="w-full bg-[#6E5649] hover:bg-[#5B463B] text-white font-semibold text-xs py-2 rounded-xl transition">
-          บันทึกการตั้งค่าร้านค้า
-        </button>
-      </div>
 
-      <!-- ส่วนบน 3: สรุปยอดรับเงินวันนี้ -->
-      <div class="bg-[#EDF6F0] border border-[#D4E8DC] rounded-3xl p-3 shrink-0">
-        <div class="flex justify-between items-center mb-0.5">
-          <h3 class="font-bold text-[#2F593E] text-xs">สรุปยอดรับเงินวันนี้</h3>
-          <span id="summary-count" class="text-[10px] bg-white/80 text-[#3C6E4E] px-2 py-0.5 rounded-full font-semibold border border-[#CBE2D4]">0 รายการ</span>
+        <!-- สรุปยอดรับเงินวันนี้ -->
+        <div class="bg-[#EDF6F0] border border-[#D4E8DC] rounded-3xl p-3 shrink-0">
+          <div class="flex justify-between items-center mb-0.5">
+            <h3 class="font-bold text-[#2F593E] text-xs">สรุปยอดรับเงินวันนี้</h3>
+            <span id="summary-count" class="text-[10px] bg-white/80 text-[#3C6E4E] px-2 py-0.5 rounded-full font-semibold border border-[#CBE2D4]">0 รายการ</span>
+          </div>
+          <div id="summary-total" class="text-lg font-bold text-[#3C6E4E] mb-1">฿ 0.00</div>
+          <div id="summary-breakdown" class="space-y-0.5 text-[11px] text-[#3F6B4E] border-t border-[#D4E8DC] pt-1 max-h-16 overflow-y-auto cafe-scroll"></div>
         </div>
-        <div id="summary-total" class="text-lg font-bold text-[#3C6E4E] mb-1">฿ 0.00</div>
-        <div id="summary-breakdown" class="space-y-0.5 text-[11px] text-[#3F6B4E] border-t border-[#D4E8DC] pt-1 max-h-16 overflow-y-auto cafe-scroll"></div>
-      </div>
 
-      <!-- ส่วนล่าง: ประวัติการรับเงิน (เลื่อนดูเฉพาะข้อมูลด้านในกล่องนี้) -->
-      <div class="flex-1 min-h-0 flex flex-col bg-[#FAF6F0] border border-[#EAE0D2] rounded-3xl p-3">
-        <div class="flex items-center justify-between mb-1.5 px-1 shrink-0">
-          <h3 class="font-bold text-[#4A3B32] text-xs">ประวัติการรับเงินล่าสุด</h3>
-          <span class="text-[10px] text-[#9C8675]">เลื่อนดูรายการ</span>
+        <!-- ประวัติการรับเงินล่าสุด -->
+        <div class="flex-1 min-h-0 flex flex-col bg-[#FAF6F0] border border-[#EAE0D2] rounded-3xl p-3">
+          <div class="flex items-center justify-between mb-1.5 px-1 shrink-0">
+            <h3 class="font-bold text-[#4A3B32] text-xs">ประวัติการรับเงินล่าสุด</h3>
+            <span class="text-[10px] text-[#9C8675]">เลื่อนดูรายการ</span>
+          </div>
+          <div id="tx-list" class="flex-1 overflow-y-auto cafe-scroll space-y-1.5 pr-1"></div>
         </div>
-        <div id="tx-list" class="flex-1 overflow-y-auto cafe-scroll space-y-1.5 pr-1"></div>
-      </div>
-    </section>
+      </section>
+    </div>
 
     <!-- Footer: ล็อกติดขอบล่างสุดของแอปในทุกๆ หน้า -->
     <footer class="bg-[#FAF6F0] border-t border-[#EFE5D8] py-2 px-4 text-center shrink-0">
@@ -328,7 +382,6 @@
       </div>
 
       <div class="p-3 flex-1 flex flex-col items-center justify-center overflow-y-auto">
-        <!-- Dynamic QR -->
         <div id="modal-dynamic-box" class="flex flex-col items-center">
           <div id="modal-dynamic-header" class="bg-[#5E9371] text-white text-xs font-bold px-4 py-1.5 rounded-t-2xl w-full text-center tracking-wide">
             THAI QR PAYMENT • พร้อมเพย์
@@ -343,7 +396,6 @@
           </button>
         </div>
 
-        <!-- Static Image QR -->
         <div id="modal-preset-box" class="hidden flex flex-col items-center w-full">
           <div class="bg-[#6E5649] text-white text-xs font-bold px-4 py-1.5 rounded-t-2xl w-full text-center" id="modal-preset-title">
             K SHOP
@@ -382,7 +434,7 @@
         </svg>
       </div>
       <h3 class="font-bold text-base text-[#4A3B32] mb-1">ลบรูป QR นี้ออกจากคลัง?</h3>
-      <p id="delete-modal-desc" class="text-xs text-[#8C7362] mb-4 leading-relaxed">ป้าย QR นี้จะถูกลบออกจากคลังและ Google Drive</p>
+      <p id="delete-modal-desc" class="text-xs text-[#8C7362] mb-4 leading-relaxed">ป้าย QR นี้จะถูกลบออกจากคลังในชีตของคุณ</p>
       <div class="grid grid-cols-2 gap-2.5">
         <button type="button" onclick="closeDeleteModal()" id="btn-cancel-delete"
           class="py-2.5 rounded-2xl bg-[#F5EFE6] hover:bg-[#EBE2D5] border border-[#E2D6C5] text-[#6E5649] font-semibold text-xs transition">
@@ -400,12 +452,15 @@
   <div id="toast" class="fixed bottom-10 left-1/2 -translate-x-1/2 bg-[#4A3B32]/95 text-[#FFFDF9] text-xs px-4 py-2 rounded-full shadow-md opacity-0 pointer-events-none transition-opacity duration-300 z-50 whitespace-nowrap"></div>
 
   <script>
-    // [สำหรับผู้พัฒนา] ใส่ลิงก์ Google Sheet ต้นแบบที่ลงท้ายด้วย /copy เพื่อให้ลูกค้ากดคัดลอกได้จากหน้าแอป
-  const MASTER_SHEET_COPY_URL = 'https://docs.google.com/spreadsheets/d/1vCi83uL6AO8xwr90xzIpRxuLlj_8btpe1sMIqkZq3pY/copy';
-    
-    const STORAGE_KEY_API = 'FRAME_POS_API_URL';
+    // สะพานเชื่อมต่อ API กลางของเฟรม (ไม่เก็บข้อมูลใน Drive ของเฟรม ข้อมูลลงชีตลูกค้าทั้งหมด)
+    const CENTRAL_API_URL = 'https://script.google.com/macros/s/AKfycbyFynNdq79M63lViaIsf5ASddMtux_1TOFkDFZjIntLlqNHqZ0DrXT-p_BOHI4dpa4S/exec';
+
+    const STORAGE_KEY_SHEET_ID = 'FRAME_POS_CUSTOMER_SHEET_ID';
+    const STORAGE_KEY_SHEET_URL = 'FRAME_POS_CUSTOMER_SHEET_URL';
 
     let appState = {
+      sheetId: '',
+      sheetUrl: '',
       settings: { shopName: 'ร้านค้าของฉัน', ppType: 'mobile', ppId: '' },
       presets: [],
       recentTransactions: [],
@@ -422,135 +477,146 @@
     let currentPayAmount = 0;
     let pendingDeletePresetId = '';
 
-    // ==================== BACKEND API CONNECTOR (VERCEL -> APPS SCRIPT) ====================
-    function getSavedApiUrl() {
-      return (localStorage.getItem(STORAGE_KEY_API) || '').trim();
+    function getSavedSheetId() {
+      return (localStorage.getItem(STORAGE_KEY_SHEET_ID) || '').trim();
     }
 
-    function updateConnectionBadge(connected, labelText) {
-      const hDot = document.getElementById('header-conn-dot');
-      const hText = document.getElementById('header-conn-text');
-      const sDot = document.getElementById('api-status-dot');
-
-      if (connected) {
-        hDot.className = 'w-2 h-2 rounded-full bg-[#5E9371]';
-        sDot.className = 'w-2 h-2 rounded-full bg-[#5E9371]';
-        hText.textContent = labelText || 'เชื่อมต่อ Google Sheet แล้ว';
-      } else {
-        hDot.className = 'w-2 h-2 rounded-full bg-[#D97706]';
-        sDot.className = 'w-2 h-2 rounded-full bg-[#D97706]';
-        hText.textContent = labelText || 'ยังไม่เชื่อมต่อฐานข้อมูล';
-      }
+    function extractSheetIdFromUrl(input) {
+      const raw = String(input || '').trim();
+      const match = raw.match(/\/spreadsheets\/d\/([a-zA-Z0-9-_]+)/);
+      if (match && match[1]) return match[1];
+      if (/^[a-zA-Z0-9-_]{20,}$/.test(raw)) return raw;
+      return '';
     }
 
-    async function callBackend(action, data = {}) {
-      const apiUrl = getSavedApiUrl();
-      if (!apiUrl) {
-        throw new Error('กรุณาวางลิงก์ Google Apps Script ของร้านในหน้า "ยอดขาย & ตั้งค่า" ก่อน');
-      }
-
-      const response = await fetch(apiUrl, {
+    async function callBackend(action, data = {}, customSheetId = '') {
+      const targetSheetId = customSheetId || getSavedSheetId();
+      const response = await fetch(CENTRAL_API_URL, {
         method: 'POST',
         redirect: 'follow',
         headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-        body: JSON.stringify({ action: action, data: data })
+        body: JSON.stringify({
+          action: action,
+          sheetId: targetSheetId,
+          data: data
+        })
       });
 
       if (!response.ok) {
-        throw new Error('เชื่อมต่อเซิร์ฟเวอร์ไม่ได้ (HTTP ' + response.status + ')');
+        throw new Error('เชื่อมต่อระบบไม่ได้ (HTTP ' + response.status + ')');
       }
 
       const json = await response.json();
       if (json.status === 'error') {
-        throw new Error(json.message || 'เกิดข้อผิดพลาดจาก Google Sheet');
+        throw new Error(json.message || 'เกิดข้อผิดพลาดในการบันทึกข้อมูล');
       }
       return json.data;
     }
 
-    async function loadInitialData() {
-      const apiUrl = getSavedApiUrl();
-      document.getElementById('set-api-url').value = apiUrl;
+    // เชื่อมต่อ Google Sheet ของลูกค้าครั้งแรก
+    async function connectCustomerSheetNow() {
+      const rawSheetUrl = document.getElementById('init-sheet-url').value.trim();
+      const sheetId = extractSheetIdFromUrl(rawSheetUrl);
+      const shopName = document.getElementById('init-shop-name').value.trim();
+      const ppId = document.getElementById('init-pp-id').value.replace(/[^0-9]/g, '');
 
-      if (!apiUrl) {
-        document.getElementById('header-shop-name').textContent = 'ตั้งค่าเริ่มต้น';
-        updateConnectionBadge(false, 'กรุณาเชื่อมต่อ Google Sheet');
-        renderAllUI();
-        switchTab('history');
+      if (!sheetId) {
+        showToast('กรุณาวางลิงก์ Google Sheet ของร้านคุณให้ถูกต้อง');
         return;
       }
 
-      updateConnectionBadge(false, 'กำลังโหลดข้อมูล...');
+      const btn = document.getElementById('btn-connect-sheet');
+      btn.disabled = true;
+      btn.textContent = 'กำลังตรวจสอบสิทธิ์และสร้างตาราง...';
+
       try {
-        const data = await callBackend('getInitialData');
+        const res = await callBackend('connectSheet', {
+          shopName: shopName,
+          ppId: ppId
+        }, sheetId);
+
+        localStorage.setItem(STORAGE_KEY_SHEET_ID, res.sheetId);
+        if (res.sheetUrl) {
+          localStorage.setItem(STORAGE_KEY_SHEET_URL, res.sheetUrl);
+        }
+
+        appState = res.initialData;
+        showMainAppShell();
+        renderAllUI();
+        showToast('เชื่อมต่อ Google Sheet ของร้านคุณเรียบร้อย!');
+      } catch (err) {
+        showToast(err.message);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'เชื่อมต่อชีตร้าน & เริ่มใช้งาน';
+      }
+    }
+
+    function switchCustomerSheet() {
+      localStorage.removeItem(STORAGE_KEY_SHEET_ID);
+      localStorage.removeItem(STORAGE_KEY_SHEET_URL);
+      document.getElementById('init-sheet-url').value = '';
+      showSetupScreen();
+    }
+
+    function showSetupScreen() {
+      document.getElementById('setup-screen').classList.remove('hidden');
+      document.getElementById('main-app-shell').classList.add('hidden');
+    }
+
+    function showMainAppShell() {
+      document.getElementById('setup-screen').classList.add('hidden');
+      document.getElementById('main-app-shell').classList.remove('hidden');
+    }
+
+    async function bootApplication() {
+      const params = new URLSearchParams(window.location.search);
+      const sheetParam = params.get('sheet');
+      if (sheetParam && sheetParam.length > 15) {
+        localStorage.setItem(STORAGE_KEY_SHEET_ID, sheetParam.trim());
+        window.history.replaceState({}, document.title, window.location.pathname);
+      }
+
+      const sheetId = getSavedSheetId();
+      if (!sheetId) {
+        showSetupScreen();
+        return;
+      }
+
+      showMainAppShell();
+      try {
+        const data = await callBackend('getInitialData', {}, sheetId);
         appState = data;
-        updateConnectionBadge(true, 'เชื่อมต่อ Google Sheet แล้ว');
+        if (data.sheetUrl) {
+          localStorage.setItem(STORAGE_KEY_SHEET_URL, data.sheetUrl);
+        }
         renderAllUI();
       } catch (err) {
-        document.getElementById('header-shop-name').textContent = 'เชื่อมต่อไม่สำเร็จ';
-        updateConnectionBadge(false, 'ตรวจสอบลิงก์ Apps Script');
         showToast(err.message);
+        localStorage.removeItem(STORAGE_KEY_SHEET_ID);
+        localStorage.removeItem(STORAGE_KEY_SHEET_URL);
+        showSetupScreen();
       }
     }
 
-    async function saveAndConnectApiUrl() {
-      const rawUrl = document.getElementById('set-api-url').value.trim();
-      if (!rawUrl || !rawUrl.startsWith('https://script.google.com/')) {
-        showToast('กรุณาวางลิงก์เว็บแอปที่ขึ้นต้นด้วย https://script.google.com/');
-        return;
-      }
-
-      const btn = document.getElementById('btn-connect-api');
-      btn.disabled = true;
-      btn.textContent = 'กำลังเชื่อมต่อ...';
-
-      localStorage.setItem(STORAGE_KEY_API, rawUrl);
-      await loadInitialData();
-
-      btn.disabled = false;
-      btn.textContent = 'เชื่อมต่อ';
-      if (getSavedApiUrl()) {
-        showToast('เชื่อมต่อฐานข้อมูลของร้านเรียบร้อย');
-      }
-    }
-
-    function copyShareableAppLink() {
-      const apiUrl = getSavedApiUrl();
-      if (!apiUrl) {
-        showToast('กรุณาเชื่อมต่อลิงก์ฐานข้อมูลก่อนคัดลอก');
-        return;
-      }
-      const shareUrl = window.location.origin + window.location.pathname + '?api=' + encodeURIComponent(apiUrl);
+    function copyShareableShopLink() {
+      const sheetId = getSavedSheetId();
+      if (!sheetId) return;
+      const shareUrl = window.location.origin + window.location.pathname + '?sheet=' + encodeURIComponent(sheetId);
       navigator.clipboard.writeText(shareUrl).then(() => {
-        showToast('คัดลอกลิงก์เปิดใช้งานด่วนแล้ว');
+        showToast('คัดลอกลิงก์ร้านแล้ว ส่งเปิดบนเครื่องอื่นในร้านได้ทันที');
       }).catch(() => {
-        showToast('ไม่สามารถคัดลอกได้ กรุณาคัดลอก URL ด้านบน');
+        showToast('ไม่สามารถคัดลอกได้ กรุณาคัดลอก URL จากแถบด้านบน');
       });
     }
 
-    window.onload = function () {
-      if (MASTER_SHEET_COPY_URL) {
-        const tplBtn = document.getElementById('btn-copy-template');
-        tplBtn.href = MASTER_SHEET_COPY_URL;
-        tplBtn.classList.remove('hidden');
-      }
-
-      // ตรวจสอบพารามิเตอร์ ?api=... สำหรับเปิดใช้งานด่วนบนเครื่องใหม่
-      const params = new URLSearchParams(window.location.search);
-      const apiParam = params.get('api');
-      if (apiParam && apiParam.startsWith('https://script.google.com/')) {
-        localStorage.setItem(STORAGE_KEY_API, apiParam.trim());
-        window.history.replaceState({}, document.title, window.location.pathname);
-        showToast('บันทึกการเชื่อมต่ออัตโนมัติแล้ว');
-      }
-
-      loadInitialData();
-    };
+    window.onload = bootApplication;
 
     function showToast(msg) {
       const t = document.getElementById('toast');
       t.textContent = msg;
       t.classList.remove('opacity-0');
-      setTimeout(() => t.classList.add('opacity-0'), 2800);
+      setTimeout(() => t.classList.add('opacity-0'), 3200);
     }
 
     function switchTab(tab) {
@@ -1020,7 +1086,7 @@
       }
     }
 
-    // ==================== QR PRESETS, PREVIEW CLEAR & CUSTOM DELETE MODAL ====================
+    // ==================== QR PRESETS (ย่อขนาดเก็บรูปในชีตลูกค้าโดยตรง) ====================
     function toggleCustomBankInput() {
       const val = document.getElementById('preset-bank-select').value;
       document.getElementById('preset-custom-bank').classList.toggle('hidden', val !== 'CUSTOM');
@@ -1066,6 +1132,41 @@
       return '';
     }
 
+    // ย่อรูปให้ขนาดพอดีกับขีดจำกัดเซลล์ของ Google Sheet (< 42,000 ตัวอักษร)
+    function compressImageForSheetCell(img) {
+      const presets = [
+        { maxDim: 380, quality: 0.72 },
+        { maxDim: 300, quality: 0.62 },
+        { maxDim: 240, quality: 0.55 },
+        { maxDim: 190, quality: 0.48 }
+      ];
+
+      for (const p of presets) {
+        const c = document.createElement('canvas');
+        let w = img.width;
+        let h = img.height;
+        if (w > h && w > p.maxDim) {
+          h = Math.round((h * p.maxDim) / w);
+          w = p.maxDim;
+        } else if (h >= w && h > p.maxDim) {
+          w = Math.round((w * p.maxDim) / h);
+          h = p.maxDim;
+        }
+        c.width = w;
+        c.height = h;
+        const ctx = c.getContext('2d');
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, w, h);
+        ctx.drawImage(img, 0, 0, w, h);
+
+        const dataUrl = c.toDataURL('image/jpeg', p.quality);
+        if (dataUrl.length <= 42000) {
+          return dataUrl;
+        }
+      }
+      return '';
+    }
+
     function previewAndDecodeQr(event) {
       const file = event.target.files[0];
       if (!file) {
@@ -1077,26 +1178,27 @@
       reader.onload = function (e) {
         const img = new Image();
         img.onload = function () {
-          const canvas = document.createElement('canvas');
-          const MAX_SIZE = 900;
-          let w = img.width;
-          let h = img.height;
-          if (w > h && w > MAX_SIZE) {
-            h = Math.round((h * MAX_SIZE) / w);
-            w = MAX_SIZE;
-          } else if (h >= w && h > MAX_SIZE) {
-            w = Math.round((w * MAX_SIZE) / h);
-            h = MAX_SIZE;
+          // ถอดรหัสด้วยความละเอียดสูงก่อนย่อรูป
+          const decodeCanvas = document.createElement('canvas');
+          const MAX_DECODE = 900;
+          let dw = img.width;
+          let dh = img.height;
+          if (dw > dh && dw > MAX_DECODE) {
+            dh = Math.round((dh * MAX_DECODE) / dw);
+            dw = MAX_DECODE;
+          } else if (dh >= dw && dh > MAX_DECODE) {
+            dw = Math.round((dw * MAX_DECODE) / dh);
+            dh = MAX_DECODE;
           }
-          canvas.width = w;
-          canvas.height = h;
-          const ctx = canvas.getContext('2d');
-          ctx.fillStyle = '#ffffff';
-          ctx.fillRect(0, 0, w, h);
-          ctx.drawImage(img, 0, 0, w, h);
+          decodeCanvas.width = dw;
+          decodeCanvas.height = dh;
+          const dCtx = decodeCanvas.getContext('2d');
+          dCtx.fillStyle = '#ffffff';
+          dCtx.fillRect(0, 0, dw, dh);
+          dCtx.drawImage(img, 0, 0, dw, dh);
 
-          decodedRawPayloadTemp = decodeQrFromCanvas(canvas);
-          preparedImageDataTemp = canvas.toDataURL('image/jpeg', 0.90);
+          decodedRawPayloadTemp = decodeQrFromCanvas(decodeCanvas);
+          preparedImageDataTemp = compressImageForSheetCell(img);
 
           document.getElementById('preset-preview-img').src = preparedImageDataTemp;
           const statusEl = document.getElementById('preset-decode-status');
@@ -1145,7 +1247,7 @@
         clearQrPreview();
         document.getElementById('preset-account-name').value = '';
         renderPresetsList();
-        showToast('เพิ่ม "' + bankName + '" เรียบร้อย');
+        showToast('เพิ่ม "' + bankName + '" ลงในชีตของคุณเรียบร้อย');
       } catch (err) {
         showToast(err.message);
       } finally {
@@ -1157,7 +1259,7 @@
     function openDeleteModal(id, bankName) {
       pendingDeletePresetId = id;
       document.getElementById('delete-modal-desc').textContent =
-        'ป้าย "' + (bankName || 'QR') + '" จะถูกลบออกจากคลังและ Google Drive';
+        'ป้าย "' + (bankName || 'QR') + '" จะถูกลบออกจากคลังในชีตของคุณ';
       document.getElementById('delete-confirm-modal').classList.remove('hidden');
     }
 
@@ -1219,11 +1321,16 @@
 
     // ==================== RENDER UI ====================
     function renderAllUI() {
-      if (getSavedApiUrl()) {
-        document.getElementById('header-shop-name').textContent = appState.settings.shopName;
-      }
+      document.getElementById('header-shop-name').textContent = appState.settings.shopName;
       document.getElementById('set-shop-name').value = appState.settings.shopName;
       document.getElementById('set-pp-id').value = appState.settings.ppId;
+
+      const sheetUrl = appState.sheetUrl || localStorage.getItem(STORAGE_KEY_SHEET_URL) || '';
+      const sheetBtn = document.getElementById('btn-open-shop-sheet');
+      if (sheetUrl) {
+        sheetBtn.href = sheetUrl;
+        sheetBtn.classList.remove('hidden');
+      }
 
       const ppTypeMap = { mobile: 'มือถือ', nid: 'บัตร ปชช.', ewallet: 'e-Wallet' };
       const activeType = appState.settings.ppType || 'mobile';

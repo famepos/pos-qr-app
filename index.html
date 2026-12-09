@@ -43,22 +43,6 @@
       background-color: #D8C9B6;
       border-radius: 9999px;
     }
-
-    .channel-scroll {
-      scrollbar-width: thin;
-      scrollbar-color: #CBB9A3 #F5EFE6;
-    }
-    .channel-scroll::-webkit-scrollbar {
-      height: 5px;
-    }
-    .channel-scroll::-webkit-scrollbar-track {
-      background: #F5EFE6;
-      border-radius: 9999px;
-    }
-    .channel-scroll::-webkit-scrollbar-thumb {
-      background-color: #CBB9A3;
-      border-radius: 9999px;
-    }
     
   </style>
 </head>
@@ -214,7 +198,6 @@
           <button onclick="appendNumber('3')" class="calc-btn bg-white border border-[#EAE0D2] border-b-[3px] text-[#4A3B32] font-semibold text-xl rounded-2xl flex items-center justify-center">3</button>
           <button onclick="openCashModal()" class="calc-btn bg-[#8F5930] hover:bg-[#7A4A25] border border-[#734420] border-b-[3px] text-white font-bold text-xs rounded-2xl px-1 leading-tight flex flex-col items-center justify-center shadow-xs">
             <span>เงินสด</span>
-            <span class="text-[10px] font-medium opacity-95">ทอนเงิน</span>
           </button>
 
           <button onclick="appendNumber('0')" class="calc-btn bg-white border border-[#EAE0D2] border-b-[3px] text-[#4A3B32] font-semibold text-xl rounded-2xl flex items-center justify-center">0</button>
@@ -419,14 +402,14 @@
       </div>
 
 <div class="px-3.5 pt-2.5 shrink-0">
-        <div class="flex items-center gap-1">
-          <button type="button" onclick="scrollPaymentChannels(-140)" title="เลื่อนซ้าย"
-            class="w-6 h-8 rounded-full bg-[#F8F3EB] hover:bg-[#EFE5D8] border border-[#E4D8C7] text-[#7A6557] text-xs font-bold flex items-center justify-center shrink-0 transition">
+        <div class="flex items-center gap-1.5">
+          <button type="button" onclick="scrollPaymentChannels(-150)" title="เลื่อนซ้าย"
+            class="w-7 h-8 rounded-full bg-[#F8F3EB] hover:bg-[#EFE5D8] active:scale-95 border border-[#E4D8C7] text-[#6E5649] text-sm font-bold flex items-center justify-center shrink-0 transition">
             ‹
           </button>
-          <div id="modal-channel-tabs" class="flex-1 flex flex-nowrap items-center gap-2 overflow-x-auto channel-scroll pb-1.5"></div>
-          <button type="button" onclick="scrollPaymentChannels(140)" title="เลื่อนขวา"
-            class="w-6 h-8 rounded-full bg-[#F8F3EB] hover:bg-[#EFE5D8] border border-[#E4D8C7] text-[#7A6557] text-xs font-bold flex items-center justify-center shrink-0 transition">
+          <div id="modal-channel-tabs" class="flex-1 flex flex-nowrap items-center gap-2 overflow-x-auto no-scrollbar py-0.5"></div>
+          <button type="button" onclick="scrollPaymentChannels(150)" title="เลื่อนขวา"
+            class="w-7 h-8 rounded-full bg-[#F8F3EB] hover:bg-[#EFE5D8] active:scale-95 border border-[#E4D8C7] text-[#6E5649] text-sm font-bold flex items-center justify-center shrink-0 transition">
             ›
           </button>
         </div>

@@ -1241,34 +1241,31 @@ function calculateResult() {
       document.getElementById('payment-modal').classList.add('hidden');
     }
 
-function getChannelBadge(label) {
+function getChannelShortLabel(label, accountName) {
       const text = String(label || '').trim();
       const lower = text.toLowerCase();
 
       if (text === 'พร้อมเพย์' || lower.includes('promptpay')) {
-        return { short: 'PP', bg: 'bg-[#E6F3EB]', text: 'text-[#2F593E]', border: 'border-[#B9DBC6]' };
+        return { short: 'PP', titleText: accountName || 'พร้อมเพย์', bg: 'bg-[#E6F3EB]', text: 'text-[#2F593E]', border: 'border-[#B9DBC6]' };
       }
       if (lower.includes('k shop') || lower.includes('กสิกร') || lower.includes('kbank')) {
-        return { short: 'K', bg: 'bg-[#E3F4E8]', text: 'text-[#1E7A3E]', border: 'border-[#B4E0C2]' };
+        return { short: 'K', titleText: accountName || 'K', bg: 'bg-[#E3F4E8]', text: 'text-[#1E7A3E]', border: 'border-[#B4E0C2]' };
       }
       if (lower.includes('แม่มณี') || lower.includes('scb') || lower.includes('ไทยพาณิชย์')) {
-        return { short: 'SCB', bg: 'bg-[#F0E7FA]', text: 'text-[#5A2D82]', border: 'border-[#D5C0EE]' };
+        return { short: 'SCB', titleText: accountName || 'SCB', bg: 'bg-[#F0E7FA]', text: 'text-[#5A2D82]', border: 'border-[#D5C0EE]' };
       }
       if (lower.includes('ออมสิน') || lower.includes('mymo') || lower.includes('gsb')) {
-        return { short: 'GSB', bg: 'bg-[#FCE7F1]', text: 'text-[#B8296E]', border: 'border-[#F4C2DA]' };
+        return { short: 'GSB', titleText: accountName || 'GSB', bg: 'bg-[#FCE7F1]', text: 'text-[#B8296E]', border: 'border-[#F4C2DA]' };
       }
       if (lower.includes('ถุงเงิน') || lower.includes('กรุงไทย') || lower.includes('ktb')) {
-        return { short: 'KTB', bg: 'bg-[#E3F1FC]', text: 'text-[#1B6CA8]', border: 'border-[#B8D9F4]' };
+        return { short: 'KTB', titleText: accountName || 'KTB', bg: 'bg-[#E3F1FC]', text: 'text-[#1B6CA8]', border: 'border-[#B8D9F4]' };
       }
       if (lower.includes('truemoney') || lower.includes('ทรู')) {
-        return { short: 'TMN', bg: 'bg-[#FFF0E3]', text: 'text-[#C85A17]', border: 'border-[#F7D0AE]' };
-      }
-      if (text === 'เงินสด' || lower.includes('cash')) {
-        return { short: '฿', bg: 'bg-[#F8E9D6]', text: 'text-[#8F5930]', border: 'border-[#E5C9A6]' };
+        return { short: 'TMN', titleText: accountName || 'TMN', bg: 'bg-[#FFF0E3]', text: 'text-[#C85A17]', border: 'border-[#F7D0AE]' };
       }
 
       const cleanShort = text.replace(/[^A-Za-zก-ฮ0-9]/g, '').slice(0, 3).toUpperCase() || 'QR';
-      return { short: cleanShort, bg: 'bg-[#F5EFE6]', text: 'text-[#6E5649]', border: 'border-[#E2D6C5]' };
+      return { short: cleanShort, titleText: accountName || cleanShort, bg: 'bg-[#F5EFE6]', text: 'text-[#6E5649]', border: 'border-[#E2D6C5]' };
     }
 
     function renderPaymentChannelTabs() {
@@ -1276,20 +1273,26 @@ function getChannelBadge(label) {
       container.innerHTML = '';
 
       const allChannels = [
-        { id: 'PROMPTPAY', label: 'พร้อมเพย์' },
-        ...appState.presets.map(p => ({ id: p.id, label: p.bankName }))
+        { id: 'PROMPTPAY', label: 'พร้อมเพย์', accountName: '' },
+        ...appState.presets.map(p => ({
+          id: p.id,
+          label: p.bankName,
+          accountName: p.accountName || ''
+        }))
       ];
 
       allChannels.forEach(ch => {
-        const badge = getChannelBadge(ch.label);
+        const badge = getChannelShortLabel(ch.label, ch.accountName);
         const btn = document.createElement('button');
         btn.type = 'button';
         btn.id = 'ch-btn-' + ch.id;
         btn.dataset.channelId = ch.id;
-        btn.className = 'ch-tab-btn shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold border transition whitespace-nowrap bg-white text-[#7A6557] border-[#E4D8C7]';
+        btn.dataset.shortLabel = badge.short;
+        btn.dataset.titleText = badge.titleText;
+        btn.className = 'ch-tab-btn shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold border transition whitespace-nowrap bg-white text-[#6E5649] border-[#E4D8C7]';
         btn.innerHTML = `
-          <span class="ch-badge inline-flex items-center justify-center min-w-[22px] h-5 px-1.5 rounded-full text-[10px] font-bold border ${badge.bg} ${badge.text} ${badge.border}">${badge.short}</span>
-          <span>${ch.label}</span>
+          <span class="ch-badge inline-flex items-center justify-center min-w-[24px] h-5 px-1.5 rounded-full text-[10px] font-bold border ${badge.bg} ${badge.text} ${badge.border}">${badge.short}</span>
+          <span>${badge.titleText}</span>
         `;
         btn.onclick = () => selectPaymentChannel(ch.id);
         container.appendChild(btn);
@@ -1321,32 +1324,17 @@ function getChannelBadge(label) {
       const qrContainer = document.getElementById('dynamic-qr-canvas');
       qrContainer.innerHTML = '';
 
-      if (channelId === 'PROMPTPAY') {
+  if (channelId === 'PROMPTPAY') {
         selectedPaymentMethod = 'พร้อมเพย์';
         activePresetObj = null;
         dynamicBox.classList.remove('hidden');
         presetBox.classList.add('hidden');
         document.getElementById('btn-toggle-static-img').classList.add('hidden');
 
-        document.getElementById('modal-dynamic-header').textContent = 'THAI QR PAYMENT • พร้อมเพย์';
+        document.getElementById('modal-dynamic-header').textContent = 'THAI QR PAYMENT';
         document.getElementById('modal-dynamic-header').className = 'bg-[#5E9371] text-white text-xs font-bold px-4 py-1.5 rounded-t-2xl w-full text-center tracking-wide';
         document.getElementById('modal-dynamic-border').className = 'border-2 border-[#5E9371] p-3.5 rounded-b-2xl bg-white shadow-xs';
-
-        const payload = generatePromptPayPayload(appState.settings.ppType, appState.settings.ppId, currentPayAmount);
-        if (!payload) {
-          qrContainer.innerHTML = '<div class="p-6 text-center text-xs text-[#C64B59]">ยังไม่ได้ตั้งค่าเบอร์พร้อมเพย์<br>กรุณาไปที่แท็บ "ยอดขาย & ตั้งค่า"</div>';
-          document.getElementById('modal-dynamic-info').textContent = '';
-        } else {
-          new QRCode(qrContainer, {
-            text: payload,
-            width: 245,
-            height: 245,
-            colorDark: '#1E293B',
-            colorLight: '#FFFFFF',
-            correctLevel: QRCode.CorrectLevel.M
-          });
-          document.getElementById('modal-dynamic-info').textContent = 'พร้อมเพย์: ' + appState.settings.ppId;
-        }
+...
       } else {
         const preset = appState.presets.find(item => item.id === channelId);
         if (!preset) return;
@@ -1360,7 +1348,8 @@ function getChannelBadge(label) {
           presetBox.classList.add('hidden');
           document.getElementById('btn-toggle-static-img').classList.remove('hidden');
 
-          document.getElementById('modal-dynamic-header').textContent = preset.bankName;
+          const badge = getChannelShortLabel(preset.bankName, preset.accountName);
+          document.getElementById('modal-dynamic-header').textContent = preset.accountName || badge.short;
           document.getElementById('modal-dynamic-header').className = 'bg-[#6E5649] text-white text-xs font-bold px-4 py-1.5 rounded-t-2xl w-full text-center tracking-wide';
           document.getElementById('modal-dynamic-border').className = 'border-2 border-[#6E5649] p-3.5 rounded-b-2xl bg-white shadow-xs';
 

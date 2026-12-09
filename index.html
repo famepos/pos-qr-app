@@ -2036,6 +2036,100 @@ function renderTxList() {
       });
     })();
 
+    function extractSheetIdFromUrl(inputUrl) {
+      const raw = String(inputUrl || '').trim();
+      if (!raw) return '';
+      // กรณีวางมาเป็น Sheet ID ตรงๆ
+      if (/^[a-zA-Z0-9-_]{20,}$/.test(raw)) {
+        return raw;
+      }
+      const match = raw.match(/\/spreadsheets\/d\/([a-zA-Z0-9-_]+)/);
+      return match && match[1] ? match[1] : '';
+    }
+
+    function normalizePromptPayId(rawPhone) {
+      return String(rawPhone || '').replace(/\D/g, '').trim();
+    }
+
+    async function handleConnectNewSheet(event) {
+      if (event) event.preventDefault();
+
+      const sheetUrlInput = document.getElementById('new-sheet-url');
+      const shopNameInput = document.getElementById('new-shop-name');
+      const ppInput = document.getElementById('new-pp-id');
+      const submitBtn = document.getElementById('btn-connect-sheet');
+
+      const sheetId = extractSheetIdFromUrl(sheetUrlInput ? sheetUrlInput.value : '');
+      const shopName = String((shopNameInput && shopNameInput.value) || '').trim();
+      const ppId = normalizePromptPayId(ppInput ? ppInput.value : '');
+
+      if (!sheetId) {
+        showToast('กรุณาวางลิงก์ Google Sheet ให้ถูกต้อง (ต้องมี /d/...)');
+        if (sheetUrlInput) sheetUrlInput.focus();
+        return;
+      }
+
+      if (submitBtn) {
+        submitBtn.disabled = true;
+        submitBtn.textContent = 'กำลังเชื่อมต่อชีต...';
+      }
+
+      try {
+        const res = await callBackend('connectSheet', {
+          targetSheetId: sheetId,
+          shopName: shopName,
+          ppId: ppId
+        });
+
+        const nextUrl = new URL(window.location.href);
+        nextUrl.searchParams.set('sheet', sheetId);
+        window.history.replaceState({}, '', nextUrl.toString());
+
+        if (res && res.initialData) {
+          applyInitialData(res.initialData);
+        } else {
+          await loadInitialAppData(sheetId);
+        }
+
+        showToast('เชื่อมต่อชีตร้านเรียบร้อยแล้ว');
+      } catch (err) {
+        showToast(err.message || 'เชื่อมต่อชีตไม่สำเร็จ กรุณาตรวจสิทธิ์ Editor');
+      } finally {
+        if (submitBtn) {
+          submitBtn.disabled = false;
+          submitBtn.textContent = 'เชื่อมต่อชีตร้าน & เริ่มใช้งาน';
+        }
+      }
+    }
+
+    async function handleCreateNewSheetClick() {
+      const shopNameInput = document.getElementById('new-shop-name');
+      const sheetUrlInput = document.getElementById('new-sheet-url');
+      const btn = document.getElementById('btn-create-new-sheet');
+
+      const shopName = String((shopNameInput && shopNameInput.value) || 'POS ร้านค้า').trim();
+
+      if (btn) {
+        btn.disabled = true;
+        btn.textContent = 'กำลังสร้าง...';
+      }
+
+      try {
+        const created = await callBackend('createCustomerSheet', { shopName: shopName });
+        if (created && created.sheetUrl && sheetUrlInput) {
+          sheetUrlInput.value = created.sheetUrl;
+        }
+        showToast('สร้างชีตใหม่แล้ว อย่าลืมกดแชร์แบบ Editor หากเปิดใช้ต่างบัญชี');
+      } catch (err) {
+        showToast(err.message || 'ไม่สามารถสร้างชีตใหม่ได้');
+      } finally {
+        if (btn) {
+          btn.disabled = false;
+          btn.textContent = '+ สร้างชีตใหม่';
+        }
+      }
+    }
+
   </script>
 </body>
 </html>

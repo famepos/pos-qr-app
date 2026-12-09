@@ -3,7 +3,7 @@
 <html lang="th">
 <head>
   <meta charset="UTF-8">
-  <title>POS Calculator</title>
+  <title>POS เครื่องคิดเลข & QR ชำระเงิน</title>
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
   <meta name="theme-color" content="#FFFDF9">
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -63,7 +63,6 @@
         </div>
 
         <div class="bg-[#F8F3EB] border border-[#E8DEC8] rounded-3xl p-4 space-y-3">
-          <!-- คำแนะนำสั้น 3 ขั้น -->
           <div class="bg-white/90 border border-[#E6DAC9] rounded-2xl p-2.5 text-[11px] text-[#6E5649] space-y-1 leading-relaxed">
             <div class="flex items-center justify-between">
               <span class="font-bold text-[#4A3B32]">วิธีเตรียมไฟล์ (ทำครั้งเดียว):</span>
@@ -264,28 +263,27 @@
       <!-- ==================== TAB 3: ยอดขาย & ตั้งค่า ==================== -->
       <section id="view-history" class="hidden flex-1 flex flex-col overflow-hidden px-4 pt-2 pb-3 gap-2">
 
-        <!-- แถบจัดการชีตฐานข้อมูลของร้าน -->
-        <div class="bg-[#FDF6EC] border border-[#EAD8BE] rounded-3xl p-3 shrink-0">
-          <div class="flex items-center justify-between gap-1.5">
+        <!-- แถบจัดการชีตฐานข้อมูลของร้าน & คืนค่าโรงงาน -->
+        <div class="bg-[#FDF6EC] border border-[#EAD8BE] rounded-3xl p-2.5 shrink-0 space-y-2">
+          <div class="flex items-center justify-between gap-1">
             <div class="min-w-0">
               <div class="flex items-center gap-1.5">
                 <span class="w-2 h-2 rounded-full bg-[#5E9371]"></span>
-                <span class="font-bold text-xs text-[#4A3B32]">Google Sheet ของร้านคุณ</span>
+                <span class="font-bold text-xs text-[#4A3B32] truncate">ชีตฐานข้อมูลร้าน</span>
               </div>
-              <p class="text-[10px] text-[#8C7362] mt-0.5 truncate">เก็บข้อมูลทั้งหมดใน Drive ของคุณเอง</p>
             </div>
             <div class="flex items-center gap-1 shrink-0">
               <a id="btn-open-shop-sheet" href="#" target="_blank" rel="noopener"
-                class="hidden px-2.5 py-1.5 rounded-xl bg-white border border-[#DEC9AC] text-[#8F5930] font-semibold text-[11px] hover:bg-[#F8EFE2] transition">
+                class="hidden px-2 py-1 rounded-xl bg-white border border-[#DEC9AC] text-[#8F5930] font-semibold text-[10px] hover:bg-[#F8EFE2] transition">
                 เปิดชีต
               </a>
               <button type="button" onclick="copyShareableShopLink()"
-                class="px-2.5 py-1.5 rounded-xl bg-[#5E9371] text-white font-semibold text-[11px] hover:bg-[#518263] transition">
+                class="px-2 py-1 rounded-xl bg-[#5E9371] text-white font-semibold text-[10px] hover:bg-[#518263] transition">
                 คัดลอกลิงก์ร้าน
               </button>
-              <button type="button" onclick="switchCustomerSheet()" title="เปลี่ยนไฟล์ Google Sheet"
-                class="px-2 py-1.5 rounded-xl bg-[#F2EBE1] border border-[#E2D6C5] text-[#7A6557] font-medium text-[10px] hover:bg-[#E8DEC8] transition">
-                เปลี่ยนชีต
+              <button type="button" onclick="openFactoryResetModal()"
+                class="px-2 py-1 rounded-xl bg-[#FCE4E6] border border-[#F5CBD0] text-[#C64B59] font-semibold text-[10px] hover:bg-[#F8D0D4] transition">
+                คืนค่าโรงงาน
               </button>
             </div>
           </div>
@@ -425,7 +423,7 @@
     </div>
   </div>
 
-  <!-- ==================== MODAL 2: หน้าต่างยืนยันการลบแบบธีมของระบบ ==================== -->
+  <!-- ==================== MODAL 2: หน้าต่างยืนยันการลบป้าย QR ==================== -->
   <div id="delete-confirm-modal" class="fixed inset-0 bg-[#3B2E26]/45 backdrop-blur-xs z-50 hidden flex items-center justify-center p-4">
     <div class="bg-[#FFFDF9] w-full max-w-[320px] rounded-[30px] p-5 shadow-2xl border border-[#EFE5D8] text-center">
       <div class="w-12 h-12 rounded-2xl bg-[#FCE4E6] border border-[#F5CBD0] text-[#C64B59] mx-auto flex items-center justify-center mb-3 shadow-xs">
@@ -448,11 +446,43 @@
     </div>
   </div>
 
+  <!-- ==================== MODAL 3: หน้าต่างคืนค่าโรงงาน / ลบร้านค้า ==================== -->
+  <div id="factory-reset-modal" class="fixed inset-0 bg-[#3B2E26]/45 backdrop-blur-xs z-50 hidden flex items-center justify-center p-4">
+    <div class="bg-[#FFFDF9] w-full max-w-[340px] rounded-[30px] p-5 shadow-2xl border border-[#EFE5D8] text-center space-y-3">
+      <div class="w-12 h-12 rounded-2xl bg-[#FCE4E6] border border-[#F5CBD0] text-[#C64B59] mx-auto flex items-center justify-center shadow-xs">
+        <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+        </svg>
+      </div>
+      <div>
+        <h3 class="font-bold text-base text-[#4A3B32] mb-1">ลบร้านค้า & คืนค่าโรงงาน?</h3>
+        <p class="text-xs text-[#8C7362] leading-relaxed">
+          ยอดขาย ป้าย QR และการตั้งค่าทั้งหมดในชีตจะถูกล้างให้ว่างเปล่า และรีเซ็ตกลับเป็นแอปเปล่าเริ่มต้นใหม่
+        </p>
+      </div>
+
+      <div class="space-y-2 pt-1">
+        <button type="button" onclick="executeFactoryReset(true)" id="btn-full-factory-reset"
+          class="w-full py-2.5 rounded-2xl bg-[#DE6B78] hover:bg-[#CE5B68] border border-[#C4525F] text-white font-bold text-xs shadow-xs transition">
+          ล้างข้อมูลในชีตทั้งหมด & เริ่มใหม่
+        </button>
+        <button type="button" onclick="executeFactoryReset(false)" id="btn-disconnect-only"
+          class="w-full py-2.5 rounded-2xl bg-[#FDF6EC] hover:bg-[#F5EBD9] border border-[#EAD8BE] text-[#8F5930] font-semibold text-xs transition">
+          เฉพาะออกจากร้านนี้ (เก็บข้อมูลในชีตไว้)
+        </button>
+        <button type="button" onclick="closeFactoryResetModal()" id="btn-cancel-reset"
+          class="w-full py-2 rounded-2xl bg-[#F5EFE6] hover:bg-[#EBE2D5] text-[#6E5649] font-medium text-xs transition">
+          ยกเลิก
+        </button>
+      </div>
+    </div>
+  </div>
+
   <!-- Toast แจ้งเตือนแบบมินิมอล -->
   <div id="toast" class="fixed bottom-10 left-1/2 -translate-x-1/2 bg-[#4A3B32]/95 text-[#FFFDF9] text-xs px-4 py-2 rounded-full shadow-md opacity-0 pointer-events-none transition-opacity duration-300 z-50 whitespace-nowrap"></div>
 
   <script>
-    // สะพานเชื่อมต่อ API กลางของเฟรม (ไม่เก็บข้อมูลใน Drive ของเฟรม ข้อมูลลงชีตลูกค้าทั้งหมด)
+    // สะพานเชื่อมต่อ API กลางของเฟรม
     const CENTRAL_API_URL = 'https://script.google.com/macros/s/AKfycbyFynNdq79M63lViaIsf5ASddMtux_1TOFkDFZjIntLlqNHqZ0DrXT-p_BOHI4dpa4S/exec';
 
     const STORAGE_KEY_SHEET_ID = 'FRAME_POS_CUSTOMER_SHEET_ID';
@@ -552,11 +582,66 @@
       }
     }
 
-    function switchCustomerSheet() {
+    // ==================== คืนค่าโรงงาน / ลบร้านค้า ====================
+    function openFactoryResetModal() {
+      document.getElementById('factory-reset-modal').classList.remove('hidden');
+    }
+
+    function closeFactoryResetModal() {
+      document.getElementById('factory-reset-modal').classList.add('hidden');
+    }
+
+    async function executeFactoryReset(wipeSheetData) {
+      const btnFull = document.getElementById('btn-full-factory-reset');
+      const btnDisc = document.getElementById('btn-disconnect-only');
+      const btnCancel = document.getElementById('btn-cancel-reset');
+
+      btnFull.disabled = true;
+      btnDisc.disabled = true;
+      btnCancel.disabled = true;
+
+      if (wipeSheetData) {
+        btnFull.textContent = 'กำลังล้างข้อมูลในชีต...';
+        try {
+          await callBackend('factoryResetSheet', {});
+        } catch (err) {
+          showToast(err.message);
+          btnFull.disabled = false;
+          btnDisc.disabled = false;
+          btnCancel.disabled = false;
+          btnFull.textContent = 'ล้างข้อมูลในชีตทั้งหมด & เริ่มใหม่';
+          return;
+        }
+      }
+
+      // ล้างค่าในเครื่องทั้งหมดและรีเซ็ต State เป็นแอปเปล่า
       localStorage.removeItem(STORAGE_KEY_SHEET_ID);
       localStorage.removeItem(STORAGE_KEY_SHEET_URL);
+
+      appState = {
+        sheetId: '',
+        sheetUrl: '',
+        settings: { shopName: 'ร้านค้าของฉัน', ppType: 'mobile', ppId: '' },
+        presets: [],
+        recentTransactions: [],
+        todaySummary: { total: 0, count: 0, byMethod: {} }
+      };
+
+      clearAll();
+      clearQrPreview();
       document.getElementById('init-sheet-url').value = '';
+      document.getElementById('init-shop-name').value = '';
+      document.getElementById('init-pp-id').value = '';
+
+      btnFull.disabled = false;
+      btnDisc.disabled = false;
+      btnCancel.disabled = false;
+      btnFull.textContent = 'ล้างข้อมูลในชีตทั้งหมด & เริ่มใหม่';
+
+      closeFactoryResetModal();
+      switchTab('calc');
       showSetupScreen();
+      showToast(wipeSheetData ? 'ล้างข้อมูลและคืนค่าโรงงานเรียบร้อยแล้ว' : 'ออกจากร้านค้าเดิมเรียบร้อยแล้ว');
     }
 
     function showSetupScreen() {
@@ -1086,7 +1171,7 @@
       }
     }
 
-    // ==================== QR PRESETS (ย่อขนาดเก็บรูปในชีตลูกค้าโดยตรง) ====================
+    // ==================== QR PRESETS ====================
     function toggleCustomBankInput() {
       const val = document.getElementById('preset-bank-select').value;
       document.getElementById('preset-custom-bank').classList.toggle('hidden', val !== 'CUSTOM');
@@ -1132,7 +1217,6 @@
       return '';
     }
 
-    // ย่อรูปให้ขนาดพอดีกับขีดจำกัดเซลล์ของ Google Sheet (< 42,000 ตัวอักษร)
     function compressImageForSheetCell(img) {
       const presets = [
         { maxDim: 380, quality: 0.72 },
@@ -1178,7 +1262,6 @@
       reader.onload = function (e) {
         const img = new Image();
         img.onload = function () {
-          // ถอดรหัสด้วยความละเอียดสูงก่อนย่อรูป
           const decodeCanvas = document.createElement('canvas');
           const MAX_DECODE = 900;
           let dw = img.width;

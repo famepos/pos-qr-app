@@ -1,6 +1,6 @@
 {
-  "name": "POS เครื่องคิดเลข & QR ชำระเงิน",
-  "short_name": "POS รับชำระ QR",
+  "name": "POS Calculator",
+  "short_name": "POS Calculator",
   "description": "เครื่องคิดเลขหน้าร้านและสร้าง QR ชำระเงินอัตโนมัติ พัฒนาระบบ โดย เฟรมเอง",
   "start_url": "/",
   "display": "standalone",

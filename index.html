@@ -654,18 +654,23 @@
       document.getElementById('main-app-shell').classList.remove('hidden');
     }
 
-    async function bootApplication() {
+async function bootApplication() {
       const params = new URLSearchParams(window.location.search);
       const sheetParam = params.get('sheet');
       if (sheetParam && sheetParam.length > 15) {
         localStorage.setItem(STORAGE_KEY_SHEET_ID, sheetParam.trim());
-        window.history.replaceState({}, document.title, window.location.pathname);
       }
 
       const sheetId = getSavedSheetId();
       if (!sheetId) {
         showSetupScreen();
         return;
+      }
+
+      // คงรหัส ?sheet=... ไว้บนแถบ URL เสมอ เพื่อให้กด "เพิ่มลงหน้าจอโฮม" แล้วจำร้านนี้ได้ทันที
+      if (!params.get('sheet')) {
+        const keepUrl = window.location.pathname + '?sheet=' + encodeURIComponent(sheetId);
+        window.history.replaceState({}, document.title, keepUrl);
       }
 
       showMainAppShell();
@@ -680,6 +685,7 @@
         showToast(err.message);
         localStorage.removeItem(STORAGE_KEY_SHEET_ID);
         localStorage.removeItem(STORAGE_KEY_SHEET_URL);
+        window.history.replaceState({}, document.title, window.location.pathname);
         showSetupScreen();
       }
     }

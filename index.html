@@ -1748,9 +1748,9 @@ async function executeDeletePreset() {
         }
         renderPresetsList();
         closeDeleteModal();
-        showToast('ลบถาวรทั้งในแอปและชีตเรียบร้อย');
+        showToast('ลบรูปเรียบร้อย');
       } catch (err) {
-        showToast(err.message || 'ลบข้อมูลในชีตไม่สำเร็จ');
+        showToast(err.message || 'ลบข้อมูลไม่สำเร็จ');
       } finally {
         btn.disabled = false;
         cancelBtn.disabled = false;

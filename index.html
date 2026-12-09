@@ -981,6 +981,21 @@ function copyShareableShopLink() {
     }
 
 function appendNumber(digit) {
+      const discEl = document.getElementById('discount-input');
+      if (discEl && (document.activeElement === discEl || activeKeypadTarget === 'discount')) {
+        if (digit === '.') {
+          if (!discEl.value.includes('.')) {
+            discEl.value = (discEl.value || '0') + '.';
+          }
+        } else if (digit === '00') {
+          if (discEl.value) discEl.value += '00';
+        } else {
+          discEl.value = (discEl.value === '0') ? digit : discEl.value + digit;
+        }
+        handleDirectDiscountInput();
+        return;
+      }
+
       if (shouldResetInput) {
         currentInput = (digit === '00') ? '0' : digit;
         shouldResetInput = false;
@@ -1023,15 +1038,27 @@ function clearAll() {
       shouldResetInput = false;
       lastCashCalc = null;
       baseAmountBeforeDiscount = null;
+      activeKeypadTarget = 'calc';
       document.getElementById('tx-note').value = '';
       const discEl = document.getElementById('discount-input');
       if (discEl) discEl.value = '';
       updateCalcDisplay();
     }
 
-    function backspace() {
-      if (shouldResetInput) return;
-      currentInput = currentInput.length <= 1 ? '0' : currentInput.slice(0, -1);
+function backspace() {
+      const discEl = document.getElementById('discount-input');
+      if (discEl && (document.activeElement === discEl || activeKeypadTarget === 'discount')) {
+        discEl.value = discEl.value.slice(0, -1);
+        handleDirectDiscountInput();
+        return;
+      }
+
+      if (shouldResetInput) {
+        currentInput = '0';
+        shouldResetInput = false;
+      } else {
+        currentInput = currentInput.length > 1 ? currentInput.slice(0, -1) : '0';
+      }
       updateCalcDisplay();
     }
 
@@ -1980,6 +2007,34 @@ function renderTxList() {
 
     // เช็กทุก 30 วินาที เผื่อเปิดแอปค้างไว้ตอนข้ามเที่ยงคืน (00:00 น.)
     setInterval(resetDailySummaryIfNewDay, 30000);
+
+    var activeKeypadTarget = (typeof activeKeypadTarget !== 'undefined') ? activeKeypadTarget : 'calc';
+
+    (function bindDiscountFocus() {
+      document.addEventListener('DOMContentLoaded', () => {
+        const discEl = document.getElementById('discount-input');
+        const calcScreen = document.getElementById('calc-expression')?.parentElement;
+        if (discEl) {
+          discEl.addEventListener('focus', () => {
+            activeKeypadTarget = 'discount';
+            discEl.classList.add('ring-2', 'ring-[#8F5930]/30', 'border-[#8F5930]');
+          });
+          discEl.addEventListener('blur', () => {
+            setTimeout(() => {
+              if (document.activeElement !== discEl) {
+                discEl.classList.remove('ring-2', 'ring-[#8F5930]/30', 'border-[#8F5930]');
+              }
+            }, 80);
+          });
+        }
+        if (calcScreen) {
+          calcScreen.addEventListener('click', () => {
+            activeKeypadTarget = 'calc';
+            if (discEl) discEl.blur();
+          });
+        }
+      });
+    })();
 
   </script>
 </body>

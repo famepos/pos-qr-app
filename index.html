@@ -172,9 +172,12 @@
           </div>
         </div>
 
-        <div class="shrink-0">
-          <input type="text" id="tx-note" placeholder="บันทึกช่วยจำ (เช่น โต๊ะ 2, มัทฉะลาเต้)..."
-            class="w-full text-sm px-3.5 py-2.5 bg-white border border-[#E6DAC9] rounded-2xl text-[#4A3B32] placeholder-[#B8A596] focus:outline-none focus:border-[#7FA98E] focus:ring-2 focus:ring-[#7FA98E]/20 transition">
+    <div class="grid grid-cols-2 gap-2 shrink-0">
+          <input type="text" id="tx-note" placeholder="บันทึกช่วยจำ (เช่น โต๊ะ 2)..."
+            class="w-full min-w-0 text-sm px-3.5 py-2.5 bg-white border border-[#E6DAC9] rounded-2xl text-[#4A3B32] placeholder-[#B8A596] focus:outline-none focus:border-[#7FA98E] focus:ring-2 focus:ring-[#7FA98E]/20 transition">
+          <input type="text" id="discount-input" inputmode="decimal" placeholder="ส่วนลด (฿ / %)"
+            oninput="handleDirectDiscountInput()"
+            class="w-full min-w-0 text-sm text-right px-3.5 py-2.5 bg-[#FAF6F0] border border-[#E6DAC9] rounded-2xl text-[#8F5930] font-semibold placeholder-[#B8A596] placeholder:font-normal focus:outline-none focus:border-[#8F5930] focus:ring-2 focus:ring-[#8F5930]/20 transition">
         </div>
 
         <div class="grid grid-cols-4 gap-2 flex-1">
@@ -586,6 +589,8 @@
     let cashPayAmount = 0;
     let lastCashCalc = null;
     let activeThaiDateStr
+    let lastCashCalc = null;
+    let baseAmountBeforeDiscount = null;
 
 function extractSheetIdFromUrl(input) {
       const raw = String(input || '').trim();
@@ -981,6 +986,7 @@ function appendNumber(digit) {
         currentInput = (digit === '00') ? '0' : digit;
         shouldResetInput = false;
         lastCashCalc = null;
+        baseAmountBeforeDiscount = null;
       } else {
         if (currentInput === '0') {
           currentInput = (digit === '00' || digit === '0') ? '0' : digit;
@@ -990,6 +996,7 @@ function appendNumber(digit) {
       }
       updateCalcDisplay();
     }
+
     function appendDot() {
       if (shouldResetInput) {
         currentInput = '0.';
@@ -1016,9 +1023,13 @@ function clearAll() {
       currentInput = '0';
       shouldResetInput = false;
       lastCashCalc = null;
+      baseAmountBeforeDiscount = null;
       document.getElementById('tx-note').value = '';
+      const discEl = document.getElementById('discount-input');
+      if (discEl) discEl.value = '';
       updateCalcDisplay();
     }
+
     function backspace() {
       if (shouldResetInput) return;
       currentInput = currentInput.length <= 1 ? '0' : currentInput.slice(0, -1);
@@ -1051,7 +1062,57 @@ function clearAll() {
       return Math.round(result * 100) / 100;
     }
 
-function calculateResult() {
+function getCurrentCalcNumber() {
+      if (calcTokens.length > 0) {
+        return evaluateTokens([...calcTokens, currentInput]);
+      }
+      return parseFloat(currentInput) || 0;
+    }
+
+    function handleDirectDiscountInput() {
+      const inputEl = document.getElementById('discount-input');
+      const raw = String(inputEl ? inputEl.value : '').trim();
+
+      if (baseAmountBeforeDiscount === null) {
+        const currentVal = getCurrentCalcNumber();
+        if (currentVal <= 0) return;
+        baseAmountBeforeDiscount = currentVal;
+      }
+
+      if (!raw) {
+        calcTokens = [];
+        currentInput = String(baseAmountBeforeDiscount);
+        shouldResetInput = false;
+        updateCalcDisplay();
+        document.getElementById('calc-expression').textContent = '';
+        return;
+      }
+
+      let discAmt = 0;
+      let label = '';
+
+      if (raw.endsWith('%')) {
+        const pct = parseFloat(raw.slice(0, -1));
+        if (isNaN(pct) || pct <= 0) return;
+        discAmt = Math.round((baseAmountBeforeDiscount * pct) / 100 * 100) / 100;
+        label = `ลด ${pct}% (-฿${discAmt})`;
+      } else {
+        const val = parseFloat(raw);
+        if (isNaN(val) || val <= 0) return;
+        discAmt = Math.round(val * 100) / 100;
+        label = `ส่วนลด ฿${discAmt}`;
+      }
+
+      const afterDisc = Math.max(0, Math.round((baseAmountBeforeDiscount - discAmt) * 100) / 100);
+      calcTokens = [];
+      currentInput = String(afterDisc);
+      shouldResetInput = true;
+      lastCashCalc = null;
+      updateCalcDisplay();
+      document.getElementById('calc-expression').textContent = `${baseAmountBeforeDiscount} − ฿${discAmt} (${label})`;
+    }
+
+    function calculateResult() {
       if (calcTokens.length === 0) return parseFloat(currentInput) || 0;
 
       const fullTokens = [...calcTokens, currentInput];
@@ -1064,7 +1125,6 @@ function calculateResult() {
 
       const total = evaluateTokens(fullTokens);
 
-      // กรณีเป็นสมการแบบ "เงินที่รับ - ยอดขาย" เช่น 1000 - 600
       if (fullTokens.length === 3 && fullTokens[1] === '-') {
         const received = parseFloat(fullTokens[0]);
         const sale = parseFloat(fullTokens[2]);
@@ -1085,12 +1145,12 @@ function calculateResult() {
       calcTokens = [];
       currentInput = String(total);
       shouldResetInput = true;
+      baseAmountBeforeDiscount = null;
       updateCalcDisplay();
 
-      // คงสมการไว้ด้านบนไม่ให้หายไป และบอกยอดจริง/รับเงิน/ทอนให้เห็นชัด
       const exprEl = document.getElementById('calc-expression');
       if (lastCashCalc) {
-        exprEl.textContent = `${lastCashCalc.formulaText}  (ยอดขาย ${lastCashCalc.saleAmount} | รับ ${lastCashCalc.receivedAmount} | ทอน ${lastCashCalc.changeAmount})`;
+        exprEl.textContent = `${lastCashCalc.formulaText} (ยอดขาย ${lastCashCalc.saleAmount} | รับ ${lastCashCalc.receivedAmount} | ทอน ${lastCashCalc.changeAmount})`;
       } else {
         exprEl.textContent = prettyExpr;
       }
@@ -1438,11 +1498,9 @@ async function openCashModal() {
       let noteDetail = '';
 
       if (lastCashCalc) {
-        // กรณีทำ 1000 - 600 = 400 แล้วกดปุ่ม "เงินสด"
         saleAmount = lastCashCalc.saleAmount;
         noteDetail = `รับ ฿${lastCashCalc.receivedAmount.toLocaleString('th-TH', { minimumFractionDigits: 2 })} ทอน ฿${lastCashCalc.changeAmount.toLocaleString('th-TH', { minimumFractionDigits: 2 })}`;
       } else {
-        // กรณีพิมพ์ยอดปกติ เช่น 250 แล้วกดปุ่ม "เงินสด" ทันที
         saleAmount = calculateResult();
       }
 
@@ -1452,10 +1510,9 @@ async function openCashModal() {
       }
 
       const userNote = document.getElementById('tx-note').value.trim();
-      const parts = [];
-      if (userNote) parts.push(userNote);
-      if (noteDetail) parts.push(noteDetail);
-      const finalNote = parts.join(' • ');
+      const discRaw = (document.getElementById('discount-input')?.value || '').trim();
+      const discNote = discRaw ? `ส่วนลด ${discRaw.endsWith('%') ? discRaw : '฿' + discRaw}` : '';
+      const finalNote = [userNote, discNote, noteDetail].filter(Boolean).join(' • ');
 
       showToast('กำลังบันทึกยอดเงินสด ฿' + saleAmount.toFixed(2) + '...');
 
@@ -1469,11 +1526,12 @@ async function openCashModal() {
         appState.todaySummary = res.summary;
         renderAllUI();
         clearAll();
-        showToast('บันทึกเงินสด ฿' + saleAmount.toFixed(2) + ' เรียบร้อย' + (noteDetail ? ' (' + noteDetail + ')' : ''));
+        showToast('บันทึกเงินสด ฿' + saleAmount.toFixed(2) + ' เรียบร้อย');
       } catch (err) {
         showToast(err.message);
       }
     }
+
     function closeCashModal() {
       document.getElementById('cash-modal').classList.add('hidden');
     }
@@ -1753,9 +1811,9 @@ async function executeDeletePreset() {
         }
         renderPresetsList();
         closeDeleteModal();
-        showToast('ลบรูปเรียบร้อย');
+        showToast('ลบถาวรทั้งในแอปและชีตเรียบร้อย');
       } catch (err) {
-        showToast(err.message || 'ลบข้อมูลไม่สำเร็จ');
+        showToast(err.message || 'ลบข้อมูลในชีตไม่สำเร็จ');
       } finally {
         btn.disabled = false;
         cancelBtn.disabled = false;

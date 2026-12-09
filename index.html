@@ -667,7 +667,6 @@ async function bootApplication() {
         return;
       }
 
-      // คงรหัส ?sheet=... ไว้บนแถบ URL เสมอ เพื่อให้กด "เพิ่มลงหน้าจอโฮม" แล้วจำร้านนี้ได้ทันที
       if (!params.get('sheet')) {
         const keepUrl = window.location.pathname + '?sheet=' + encodeURIComponent(sheetId);
         window.history.replaceState({}, document.title, keepUrl);

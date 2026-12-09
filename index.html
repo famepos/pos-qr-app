@@ -487,6 +487,7 @@
 
     const STORAGE_KEY_SHEET_ID = 'FRAME_POS_CUSTOMER_SHEET_ID';
     const STORAGE_KEY_SHEET_URL = 'FRAME_POS_CUSTOMER_SHEET_URL';
+    const DEFAULT_SHOP_SHEET_ID = '10yKLIYyZS_jzPA1h2IwRrmYQmQBV7D9HENxroGvNoB0';
 
     let appState = {
       sheetId: '',
@@ -661,15 +662,15 @@ async function bootApplication() {
         localStorage.setItem(STORAGE_KEY_SHEET_ID, sheetParam.trim());
       }
 
-      const sheetId = getSavedSheetId();
+      let sheetId = getSavedSheetId();
+      if (!sheetId && typeof DEFAULT_SHOP_SHEET_ID === 'string' && DEFAULT_SHOP_SHEET_ID.length > 15) {
+        sheetId = DEFAULT_SHOP_SHEET_ID.trim();
+        localStorage.setItem(STORAGE_KEY_SHEET_ID, sheetId);
+      }
+
       if (!sheetId) {
         showSetupScreen();
         return;
-      }
-
-      if (!params.get('sheet')) {
-        const keepUrl = window.location.pathname + '?sheet=' + encodeURIComponent(sheetId);
-        window.history.replaceState({}, document.title, keepUrl);
       }
 
       showMainAppShell();
@@ -684,7 +685,6 @@ async function bootApplication() {
         showToast(err.message);
         localStorage.removeItem(STORAGE_KEY_SHEET_ID);
         localStorage.removeItem(STORAGE_KEY_SHEET_URL);
-        window.history.replaceState({}, document.title, window.location.pathname);
         showSetupScreen();
       }
     }

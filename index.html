@@ -1299,22 +1299,23 @@ function getChannelShortLabel(label, accountName) {
       });
     }
 
-    function selectPaymentChannel(channelId) {
+function selectPaymentChannel(channelId) {
       document.querySelectorAll('.ch-tab-btn').forEach(btn => {
         const id = btn.dataset.channelId;
-        const label = btn.querySelector('span:last-child')?.textContent || '';
-        const badge = getChannelBadge(label);
+        const shortLabel = btn.dataset.shortLabel || 'QR';
+        const titleText = btn.dataset.titleText || '';
+        const badge = getChannelShortLabel(titleText || shortLabel, titleText);
         const badgeEl = btn.querySelector('.ch-badge');
 
         if (id === channelId) {
           btn.className = 'ch-tab-btn shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold border transition whitespace-nowrap bg-[#5E9371] text-white border-[#5E9371] shadow-xs';
           if (badgeEl) {
-            badgeEl.className = 'ch-badge inline-flex items-center justify-center min-w-[22px] h-5 px-1.5 rounded-full text-[10px] font-bold border bg-white text-[#3C6E4E] border-white/80';
+            badgeEl.className = 'ch-badge inline-flex items-center justify-center min-w-[24px] h-5 px-1.5 rounded-full text-[10px] font-bold border bg-white text-[#3C6E4E] border-white/80';
           }
         } else {
-          btn.className = 'ch-tab-btn shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold border transition whitespace-nowrap bg-white text-[#7A6557] border-[#E4D8C7]';
+          btn.className = 'ch-tab-btn shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold border transition whitespace-nowrap bg-white text-[#6E5649] border-[#E4D8C7]';
           if (badgeEl) {
-            badgeEl.className = `ch-badge inline-flex items-center justify-center min-w-[22px] h-5 px-1.5 rounded-full text-[10px] font-bold border ${badge.bg} ${badge.text} ${badge.border}`;
+            badgeEl.className = `ch-badge inline-flex items-center justify-center min-w-[24px] h-5 px-1.5 rounded-full text-[10px] font-bold border ${badge.bg} ${badge.text} ${badge.border}`;
           }
         }
       });
@@ -1324,7 +1325,7 @@ function getChannelShortLabel(label, accountName) {
       const qrContainer = document.getElementById('dynamic-qr-canvas');
       qrContainer.innerHTML = '';
 
-  if (channelId === 'PROMPTPAY') {
+      if (channelId === 'PROMPTPAY') {
         selectedPaymentMethod = 'พร้อมเพย์';
         activePresetObj = null;
         dynamicBox.classList.remove('hidden');
@@ -1334,7 +1335,22 @@ function getChannelShortLabel(label, accountName) {
         document.getElementById('modal-dynamic-header').textContent = 'THAI QR PAYMENT';
         document.getElementById('modal-dynamic-header').className = 'bg-[#5E9371] text-white text-xs font-bold px-4 py-1.5 rounded-t-2xl w-full text-center tracking-wide';
         document.getElementById('modal-dynamic-border').className = 'border-2 border-[#5E9371] p-3.5 rounded-b-2xl bg-white shadow-xs';
-...
+
+        const payload = generatePromptPayPayload(appState.settings.ppType, appState.settings.ppId, currentPayAmount);
+        if (!payload) {
+          qrContainer.innerHTML = '<div class="p-6 text-center text-xs text-[#C64B59]">ยังไม่ได้ตั้งค่าเบอร์พร้อมเพย์<br>กรุณาไปที่แท็บ "ยอดขาย & ตั้งค่า"</div>';
+          document.getElementById('modal-dynamic-info').textContent = '';
+        } else {
+          new QRCode(qrContainer, {
+            text: payload,
+            width: 245,
+            height: 245,
+            colorDark: '#1E293B',
+            colorLight: '#FFFFFF',
+            correctLevel: QRCode.CorrectLevel.M
+          });
+          document.getElementById('modal-dynamic-info').textContent = 'พร้อมเพย์: ' + appState.settings.ppId;
+        }
       } else {
         const preset = appState.presets.find(item => item.id === channelId);
         if (!preset) return;

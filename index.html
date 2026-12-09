@@ -698,13 +698,13 @@ function extractSheetIdFromAnyLocation() {
     }
 
 function setUrlToShopPath(sheetId) {
-      const targetPath = '/s/' + encodeURIComponent(sheetId);
-      if (window.location.pathname !== targetPath || window.location.search) {
-        try {
-          window.history.replaceState({}, document.title, targetPath);
-        } catch (e) {}
-      }
-    }
+  const targetUrl = '/?sheet=' + encodeURIComponent(sheetId);
+  if (window.location.pathname + window.location.search !== targetUrl) {
+    try {
+      window.history.replaceState({}, document.title, targetUrl);
+    } catch (e) {}
+  }
+}
 
   async function bootApplication() {
       const sheetId = getActiveSheetId();
@@ -730,7 +730,7 @@ function setUrlToShopPath(sheetId) {
 function copyShareableShopLink() {
       const sheetId = getActiveSheetId();
       if (!sheetId) return;
-      const shareUrl = window.location.origin + '/s/' + encodeURIComponent(sheetId);
+      const shareUrl = window.location.origin + '/?sheet=' + encodeURIComponent(sheetId);
       navigator.clipboard.writeText(shareUrl).then(() => {
         showToast('คัดลอกลิงก์ร้านแล้ว ส่งให้พนักงานเปิดใช้งานได้เลย');
       }).catch(() => {
